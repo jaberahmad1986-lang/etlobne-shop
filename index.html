@@ -16,7 +16,7 @@
 .alert{background:#fff1f0;border:1px solid #f3c2bd;padding:14px 16px;border-radius:10px;margin-bottom:18px}
 .red{color:#d92d20}
 .card{background:#fff;border:1px solid #e2e2e2;border-radius:12px;padding:16px;margin:12px 0}
-.row{display:flex;justify-content:space-between;gap:14px;align-items:center}
+.row{display:flex;justify-content:space-between;gap:14px;align-items:center;flex-wrap:wrap}
 .muted{color:#777;font-size:14px}
 .btn{background:#167a3a;color:#fff;border:0;padding:10px 16px;border-radius:8px;cursor:pointer;font-weight:bold}
 .btn-light{background:#fff;color:#222;border:1px solid #ccc;padding:9px 14px;border-radius:8px;cursor:pointer}
@@ -34,8 +34,11 @@
 <div class="sub">Shop Dashboard</div>
 <button id="navDash" class="active" onclick="showPage('dash')">Dashboard <span class="badge" id="sideWait">4</span></button>
 <button id="navOrders" onclick="showPage('orders')">Orders</button>
+<button id="navComplaints" onclick="showPage('complaints')">Complaints</button>
+<button id="navOffers" onclick="showPage('offers')">Offers</button>
 <button id="navCatalog" onclick="showPage('catalog')">Catalog</button>
-<button id="navInfo" onclick="showPage('info')">Info</button>
+<button id="navStats" onclick="showPage('stats')">Stats</button>
+<button id="navSettings" onclick="showPage('settings')">Settings</button>
 </aside>
 
 <main class="main">
@@ -59,15 +62,39 @@
 <div id="ordersList"></div>
 </section>
 
+<section id="page-complaints" class="hidden">
+<h2>Complaints</h2>
+<div id="complaintsList"></div>
+</section>
+
+<section id="page-offers" class="hidden">
+<h2>Offers</h2>
+<div id="offersList"></div>
+</section>
+
 <section id="page-catalog" class="hidden">
 <h2>Catalog <span class="muted" id="catCount"></span></h2>
 <div class="grid" id="catalogList"></div>
 </section>
 
-<section id="page-info" class="hidden">
-<h2>Info</h2>
+<section id="page-stats" class="hidden">
+<h2>Stats</h2>
+<div class="filters">
+<button class="btn-light active" id="stats-today" onclick="setStats('today')">Today</button>
+<button class="btn-light" id="stats-week" onclick="setStats('week')">This week</button>
+<button class="btn-light" id="stats-month" onclick="setStats('month')">This month</button>
+</div>
+<div class="card" id="statsBox"></div>
+</section>
+
+<section id="page-settings" class="hidden">
+<h2>Settings</h2>
 <div class="card">
-<p><b>Shop:</b> etlobne</p>
+<p><b>Shop:</b> Demo Supermarket</p>
+<p><b>Hours:</b> 8am - 10pm</p>
+<p><b>Delivery:</b> $1.50, free over $30</p>
+<p><b>Minimum order:</b> $5</p>
+<p><b>Language:</b> English + العربية</p>
 <p><b>Orders waiting:</b> <span id="infoWait"></span></p>
 <p><b>Total orders:</b> <span id="infoOrders"></span></p>
 <p><b>Catalog:</b> <span id="infoCatalog"></span> products</p>
@@ -86,21 +113,38 @@ let orders=[
 {id:1042,name:"Omar",items:"1 item",total:"$7.50",status:"received"}
 ];
 
+let complaints=[
+{id:1042,name:"Jad",phone:"+9613000000",text:"Pepsi warm / late delivery",status:"open"}
+];
+
+let offers=[
+{name:"2 Pepsi 2.25L",status:"ACTIVE"},
+{name:"Halloum + labne + Akkawi",status:"ACTIVE",dates:"22-25 Dec"},
+{name:"Buy 3 Lay's",status:"PAUSED"},
+{name:"1L Juice + Chips",status:"EXPIRED"}
+];
+
 let catalog=[];
 for(let i=1;i<=60;i++){
 catalog.push({name:"Product "+i,price:"$"+(3+i%12)+".00"});
 }
 
+let statsData={
+today:{orders:6,sales:"$84.50"},
+week:{orders:42,sales:"$612.00"},
+month:{orders:168,sales:"$2,430.00"}
+};
+
 let currentFilter="all";
+let currentStats="today";
+let pages=["dash","orders","complaints","offers","catalog","stats","settings"];
+let navIds={dash:"navDash",orders:"navOrders",complaints:"navComplaints",offers:"navOffers",catalog:"navCatalog",stats:"navStats",settings:"navSettings"};
 
 function showPage(page){
-["dash","orders","catalog","info"].forEach(function(p){
+pages.forEach(function(p){
 document.getElementById("page-"+p).classList.toggle("hidden",p!==page);
+document.getElementById(navIds[p]).classList.toggle("active",p===page);
 });
-document.getElementById("navDash").classList.toggle("active",page==="dash");
-document.getElementById("navOrders").classList.toggle("active",page==="orders");
-document.getElementById("navCatalog").classList.toggle("active",page==="catalog");
-document.getElementById("navInfo").classList.toggle("active",page==="info");
 }
 
 function setFilter(filter){
@@ -119,6 +163,27 @@ setFilter("waiting");
 function receiveOrder(id){
 let order=orders.find(function(o){return o.id===id;});
 if(order){order.status="received";}
+render();
+}
+
+function resolveComplaint(id){
+let c=complaints.find(function(x){return x.id===id;});
+if(c){c.status="resolved";}
+render();
+}
+
+function toggleOffer(index){
+let o=offers[index];
+if(o.status==="ACTIVE"){o.status="PAUSED";}
+else if(o.status==="PAUSED"){o.status="ACTIVE";}
+render();
+}
+
+function setStats(period){
+currentStats=period;
+["today","week","month"].forEach(function(p){
+document.getElementById("stats-"+p).classList.toggle("active",p===period);
+});
 render();
 }
 
@@ -143,16 +208,30 @@ document.getElementById("waitingList").innerHTML=
 shown.length?shown.map(function(o){return orderCard(o,true);}).join(""):'<div class="card">No orders waiting.</div>';
 
 let rest=waiting.length-shown.length;
-document.getElementById("moreWait").textContent=
-rest>0?("There are "+rest+" more orders waiting."):"";
+document.getElementById("moreWait").textContent=rest>0?("There are "+rest+" more orders waiting."):"";
 document.getElementById("viewAllBtn").classList.toggle("hidden",waiting.length===0);
 
 let filtered=currentFilter==="all"?orders:orders.filter(function(o){return o.status===currentFilter;});
 document.getElementById("ordersList").innerHTML=
 filtered.length?filtered.map(function(o){return orderCard(o,o.status==="waiting");}).join(""):'<div class="card">No orders found.</div>';
 
+document.getElementById("complaintsList").innerHTML=complaints.map(function(c){
+return '<div class="card"><b>'+c.name+' - #'+c.id+'</b><div class="muted">'+c.text+' - '+c.status+'</div>'+
+(c.status==="open"?'<div class="filters"><a class="btn-light" href="tel:'+c.phone+'">Call Customer</a><button class="btn" onclick="resolveComplaint('+c.id+')">Mark Resolved</button></div>':'')+
+'</div>';
+}).join("");
+
+document.getElementById("offersList").innerHTML=offers.map(function(o,i){
+return '<div class="card"><div class="row"><div><b>'+o.name+'</b><div class="muted">'+o.status+(o.dates?' - '+o.dates:'')+'</div></div>'+
+(o.status!=="EXPIRED"?'<button class="btn-light" onclick="toggleOffer('+i+')">'+(o.status==="ACTIVE"?"Pause":"Activate")+'</button>':'')+
+'</div></div>';
+}).join("");
+
 document.getElementById("catalogList").innerHTML=
 catalog.map(function(p){return '<div class="card"><b>'+p.name+'</b><div class="muted">'+p.price+'</div></div>';}).join("");
+
+let s=statsData[currentStats];
+document.getElementById("statsBox").innerHTML="<p><b>Orders:</b> "+s.orders+"</p><p><b>Sales:</b> "+s.sales+"</p>";
 }
 
 render();
