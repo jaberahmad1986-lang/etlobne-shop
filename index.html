@@ -19,6 +19,9 @@
 .row{display:flex;justify-content:space-between;gap:14px;align-items:center}
 .muted{color:#777;font-size:14px}
 .btn{background:#167a3a;color:#fff;border:0;padding:10px 16px;border-radius:8px;cursor:pointer;font-weight:bold}
+.btn-light{background:#fff;color:#222;border:1px solid #ccc;padding:9px 14px;border-radius:8px;cursor:pointer}
+.btn-light.active{background:#e8f5ee;color:#167a3a;border-color:#167a3a;font-weight:bold}
+.filters{display:flex;gap:8px;margin:14px 0;flex-wrap:wrap}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px}
 .hidden{display:none}
 @media(max-width:700px){.side{width:150px;padding:12px}.main{padding:14px}}
@@ -36,17 +39,23 @@
 </aside>
 
 <main class="main">
-<div class="alert"><b>Orders natrin Received:</b> <span class="red"><b><span id="topWait">4</span> orders</b></span></div>
+<div class="alert"><b>Orders waiting:</b> <span class="red"><b><span id="topWait">4</span> orders</b></span></div>
 
 <section id="page-dash">
 <h2>Dashboard</h2>
-<p class="muted">Awwal orders natrin Received:</p>
+<p class="muted">First orders waiting:</p>
 <div id="waitingList"></div>
 <p class="muted" id="moreWait"></p>
+<button class="btn-light" id="viewAllBtn" onclick="viewAllWaiting()">View all waiting</button>
 </section>
 
 <section id="page-orders" class="hidden">
 <h2>Orders</h2>
+<div class="filters">
+<button class="btn-light active" id="filter-all" onclick="setFilter('all')">All</button>
+<button class="btn-light" id="filter-waiting" onclick="setFilter('waiting')">Waiting</button>
+<button class="btn-light" id="filter-received" onclick="setFilter('received')">Received</button>
+</div>
 <div id="ordersList"></div>
 </section>
 
@@ -59,7 +68,7 @@
 <h2>Info</h2>
 <div class="card">
 <p><b>Shop:</b> etlobne</p>
-<p><b>Orders natrin Received:</b> <span id="infoWait"></span></p>
+<p><b>Orders waiting:</b> <span id="infoWait"></span></p>
 <p><b>Total orders:</b> <span id="infoOrders"></span></p>
 <p><b>Catalog:</b> <span id="infoCatalog"></span> products</p>
 </div>
@@ -82,6 +91,8 @@ for(let i=1;i<=60;i++){
 catalog.push({name:"Product "+i,price:"$"+(3+i%12)+".00"});
 }
 
+let currentFilter="all";
+
 function showPage(page){
 ["dash","orders","catalog","info"].forEach(function(p){
 document.getElementById("page-"+p).classList.toggle("hidden",p!==page);
@@ -90,6 +101,19 @@ document.getElementById("navDash").classList.toggle("active",page==="dash");
 document.getElementById("navOrders").classList.toggle("active",page==="orders");
 document.getElementById("navCatalog").classList.toggle("active",page==="catalog");
 document.getElementById("navInfo").classList.toggle("active",page==="info");
+}
+
+function setFilter(filter){
+currentFilter=filter;
+["all","waiting","received"].forEach(function(f){
+document.getElementById("filter-"+f).classList.toggle("active",f===filter);
+});
+render();
+}
+
+function viewAllWaiting(){
+showPage("orders");
+setFilter("waiting");
 }
 
 function receiveOrder(id){
@@ -116,14 +140,16 @@ document.getElementById("infoCatalog").textContent=catalog.length;
 document.getElementById("catCount").textContent="("+catalog.length+" products)";
 
 document.getElementById("waitingList").innerHTML=
-shown.length?shown.map(function(o){return orderCard(o,true);}).join(""):'<div class="card">Ma fi orders natrin.</div>';
+shown.length?shown.map(function(o){return orderCard(o,true);}).join(""):'<div class="card">No orders waiting.</div>';
 
 let rest=waiting.length-shown.length;
 document.getElementById("moreWait").textContent=
-rest>0?("Fi "+rest+" orders ba3don natrin, byezharo ba3ed ma tekbus Received."):"";
+rest>0?("There are "+rest+" more orders waiting."):"";
+document.getElementById("viewAllBtn").classList.toggle("hidden",waiting.length===0);
 
+let filtered=currentFilter==="all"?orders:orders.filter(function(o){return o.status===currentFilter;});
 document.getElementById("ordersList").innerHTML=
-orders.map(function(o){return orderCard(o,o.status==="waiting");}).join("");
+filtered.length?filtered.map(function(o){return orderCard(o,o.status==="waiting");}).join(""):'<div class="card">No orders found.</div>';
 
 document.getElementById("catalogList").innerHTML=
 catalog.map(function(p){return '<div class="card"><b>'+p.name+'</b><div class="muted">'+p.price+'</div></div>';}).join("");
