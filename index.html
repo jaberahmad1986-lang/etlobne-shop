@@ -1,95 +1,135 @@
-<!doctype html><meta name=viewport content="width=device-width,initial-scale=1"><title>Demo Supermarket - Dashboard V1</title>
-<style>body{font-family:Arial;background:#f4f5f7;margin:0;color:#1f2937}header{background:#0b7a43;color:#fff;padding:16px 20px;display:flex;justify-content:space-between;align-items:center}header b{font-size:22px}.wrap{display:flex;align-items:flex-start;gap:16px;padding:16px;max-width:1250px;margin:auto}.side{background:#fff;border:1px solid #e5e7eb;border-radius:14px;padding:12px;width:190px;position:sticky;top:16px}.side button{display:block;width:100%;text-align:left;border:0;background:#fff;padding:12px;border-radius:10px;cursor:pointer;font-size:16px}.side button.on{background:#e6f4ec;color:#0b7a43;font-weight:bold}.red{color:#dc2626;font-weight:bold}.green{color:#0b7a43;font-weight:bold}.muted{color:#6b7280}main{flex:1;min-width:0}.card{background:#fff;border:1px solid #e5e7eb;padding:16px;border-radius:14px;margin-bottom:14px}.priority{border-left:5px solid #d97706;background:#fff}.urgent{border-left:5px solid #dc2626;background:#fff}.hide{display:none}input,select,textarea{width:100%;padding:11px;margin:6px 0;border:1px solid #ddd;border-radius:10px;box-sizing:border-box}button{cursor:pointer}button.a{background:#0b7a43;color:#fff;border:0;padding:10px 14px;border-radius:9px}button.r{background:#dc2626;color:#fff;border:0;padding:10px 14px;border-radius:9px}button.g{background:#e5e7eb;border:0;padding:10px 14px;border-radius:9px}button.gr{background:#6b7280;color:#fff;border:0;padding:10px 14px;border-radius:9px}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.crow{display:grid;grid-template-columns:2fr 1fr 1fr 1fr 1fr;gap:10px;padding:12px 10px;border-bottom:1px solid #eee;align-items:center}.crow.head{background:#f3f4f6;font-weight:bold;border-radius:10px}.orow{display:grid;grid-template-columns:1fr 1fr 1fr 1fr 1fr 1fr 1fr 1fr 1.2fr;gap:8px;padding:12px 10px;border-bottom:1px solid #eee;align-items:center}.orow.head{background:#f3f4f6;font-weight:bold;border-radius:10px}.stock{background:#0b7a43;color:#fff;text-align:center;padding:7px;border-radius:8px;font-weight:bold}.out{background:#dc2626;color:#fff;text-align:center;padding:7px;border-radius:8px;font-weight:bold}.bar{height:14px;background:#0b7a43;border-radius:7px}.bcol{flex:1;text-align:center}.bfill{background:#0b7a43;border-radius:8px;margin:0 auto;width:70%;color:#fff;padding:8px 0}.setrow{display:flex;justify-content:space-between;gap:14px;align-items:center;padding:14px 0;border-bottom:1px solid #eee}.queuebar{background:#fff;border:1px solid #e5e7eb;padding:12px 16px;border-radius:14px;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}.badge{background:#dc2626;color:#fff;padding:4px 10px;border-radius:20px;font-weight:bold}@media(max-width:800px){.wrap{flex-direction:column}.side{width:100%;position:static}.grid2,.grid4{grid-template-columns:1fr 1fr}.crow,.orow{grid-template-columns:1fr 1fr;}}</style>
-<header><b>Demo Supermarket - Dashboard V1</b><b>Owner | Delivery ON</b></header>
-<div class="wrap"><aside class="side">
-<button class="on" onclick="show('dash',this)">Orders <span id="sideWait" class="badge">4</span></button>
-<button onclick="show('complaints',this)">Complaints <b class="red">●1</b></button>
-<button onclick="show('offers',this)">Offers</button>
-<button onclick="show('catalog',this)">Catalog <span id="sideCat">60</span></button>
-<button onclick="show('stats',this)">Stats</button>
-<button onclick="show('settings',this)">Settings</button>
-</aside><main>
-<section id="dash">
-<div class="queuebar"><div><b>Orders natrin Received:</b> <span class="red"><b><span id="topWait">4</span> orders</b></span> <span class="muted">| A2dam wahad nater 04:10</span></div><button class="g" onclick="toggleQueue()">View all waiting ↓</button></div>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>etlobne Shop</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:#f4f6f8;color:#222}
+.layout{display:flex;min-height:100vh}
+.side{width:210px;background:#fff;border-right:1px solid #ddd;padding:18px}
+.side h1{font-size:22px;margin:0 0 4px}.sub{color:#777;font-size:13px;margin-bottom:20px}
+.side button{display:block;width:100%;text-align:left;padding:11px 12px;margin:6px 0;border:0;border-radius:8px;background:#fff;cursor:pointer;font-size:15px}
+.side button.active{background:#e8f5ee;color:#167a3a;font-weight:bold}
+.badge{float:right;background:#d92d20;color:#fff;border-radius:12px;padding:1px 8px;font-size:12px}
+.main{flex:1;padding:22px;max-width:1000px}
+.alert{background:#fff1f0;border:1px solid #f3c2bd;padding:14px 16px;border-radius:10px;margin-bottom:18px}
+.red{color:#d92d20}
+.card{background:#fff;border:1px solid #e2e2e2;border-radius:12px;padding:16px;margin:12px 0}
+.row{display:flex;justify-content:space-between;gap:14px;align-items:center}
+.muted{color:#777;font-size:14px}
+.btn{background:#167a3a;color:#fff;border:0;padding:10px 16px;border-radius:8px;cursor:pointer;font-weight:bold}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px}
+.hidden{display:none}
+@media(max-width:700px){.side{width:150px;padding:12px}.main{padding:14px}}
+</style>
+</head>
+<body>
+<div class="layout">
+<aside class="side">
+<h1>etlobne</h1>
+<div class="sub">Shop Dashboard</div>
+<button id="navDash" class="active" onclick="showPage('dash')">Dashboard <span class="badge" id="sideWait">4</span></button>
+<button id="navOrders" onclick="showPage('orders')">Orders</button>
+<button id="navCatalog" onclick="showPage('catalog')">Catalog</button>
+<button id="navInfo" onclick="showPage('info')">Info</button>
+</aside>
 
-<h2 class="muted">PRIORITY - baddo action halla2</h2>
+<main class="main">
+<div class="alert"><b>Orders natrin Received:</b> <span class="red"><b><span id="topWait">4</span> orders</b></span></div>
+
+<section id="page-dash">
+<h2>Dashboard</h2>
+<p class="muted">Awwal orders natrin Received:</p>
 <div id="waitingList"></div>
-<div id="queueMore" class="hide"><div class="card" style="text-align:center"><b>Fi <span id="moreCount"></span> orders ba3don natrin</b><p class="muted">Bas tekbos Received 3al awwal, l ba3do byetla3 la fo2 lahalo</p></div></div>
-
-<div class="card urgent"><b class="red">COMPLAINT - Jad 03 xxx xxx | Order #1042 | Waiting 12m</b><p class="muted">Pepsi warm / late delivery | Call after 7 PM</p><div class="row" style="justify-content:flex-end"><button class="r" onclick="show('complaints',document.querySelectorAll('.side button')[1])">Open Complaint</button></div></div>
-
-<h2>ORDERS - Preparing / Dispatched</h2>
-<div class="card"><div class="orow head"><span>Order</span><span>Customer</span><span>Area</span><span>Total</span><span>AI Chat</span><span>Received</span><span>Preparing</span><span>Status</span><span>Action</span></div><div id="dashOrders"></div></div>
+<p class="muted" id="moreWait"></p>
 </section>
 
-<section id="openorder" class="hide">
-<div style="background:#0b7a43;color:#fff;padding:14px;border-radius:12px;display:flex;justify-content:space-between"><b>Open Order #1044 - Ahmad</b><b>Waiting 01:20</b></div><br>
-<div class="grid2">
-<div class="card"><b>Customer: Ahmad - 03 xxx xxx</b><p class="muted">Ras El Nabaa | Delivery $2 | AI chat 3m 20s</p><div style="background:#fef2f2;border:1px solid #fecaca;padding:12px;border-radius:10px"><b class="red">CASH - HA YEDFA3 $50<br>JEHZO SRAFE: $32.80</b></div><p>2x Pepsi 2.25L &nbsp; <b style="float:right">$3.60</b><br>1x Arabic Bread Large &nbsp; <b style="float:right">$0.80</b><br>1kg Tomatoes &nbsp; <b style="float:right">$1.20</b><br>1x Halloumi 250g &nbsp; <b style="float:right">$3.50</b><br>1x Eggs 30 &nbsp; <b style="float:right">$4.50</b></p><p style="color:#d97706"><b>Note: bala kes, Pepsi bared</b></p><h2>TOTAL $15.60</h2><div class="row"><button class="a" onclick="alert('Received - bala edit')">Received - bala edit</button><button class="r" onclick="alert('Order rejected')">Reject Order</button></div></div>
-<div class="card"><b>Edit Order - ektob bi kalemak</b><textarea id="editTxt">zawwed 2 bread 3al order, nsina n7otton</textarea><button class="a" onclick="document.getElementById('aiEdit').classList.remove('hide')">Check Edit ma3 AI</button><div id="aiEdit" class="hide"><br><b>AI fhema l te3dil hek:</b><div class="card" style="background:#f9fafb"><b class="green">+ Nzad 2x Arabic Bread &nbsp; +$1.60</b><p>Total l adim: <s>$15.60</s></p><h2>TOTAL L JDID: <span class="red">$17.20</span></h2><p class="red"><b>L fare2: +$1.60</b></p><b>Srafe jdide men $50: $32.80</b></div><p class="muted">AI ha t2oul la Ahmad l total l jdid w tontor mowafa2to abel ma nkammel</p><div class="row"><button class="a" onclick="alert('Confirm, eb3at la zbon')">Confirm, eb3at la zbon</button><button class="gr" onclick="document.getElementById('aiEdit').classList.add('hide')">La2, salle7 l edit</button></div></div></div>
-</div></section>
-
-<section id="complaints" class="hide"><div class="card urgent"><h2 class="red">🔴 NEW — Late order / Pepsi warm</h2><p><b>Customer:</b> Jad • <b>Phone:</b> 03 xxx xxx<br><b>Order:</b> #1042<br><b>Complaint:</b> Pepsi warm / late delivery<br><b>Best time to call:</b> After 7 PM</p><div class="row"><button class="a" onclick="alert('Call Jad')">Call Customer</button><button class="g" onclick="alert('Marked as resolved')">Mark Resolved</button></div></div></section>
-
-<section id="offers" class="hide"><div style="background:#0b7a43;color:#fff;padding:14px;border-radius:12px;display:flex;justify-content:space-between;align-items:center"><b>Offers - Rows View</b><button class="a" style="background:#fff;color:#0b7a43" onclick="document.getElementById('newOffer').classList.toggle('hide')">+ Zid Offer Jdid</button></div><br>
-<div id="newOffer" class="card hide"><textarea id="offerText" placeholder="Ektob l offer bi kalemak"></textarea><input id="offerImg" placeholder="Link l soura (optional)"><div class="row"><input type="date"><input type="date"></div><button class="a" onclick="addOffer()">Add Offer</button></div>
-<div class="card"><div class="crow head"><span>Offer</span><span>Status</span><span>Wa2t</span><span>Soura</span><span></span></div><div id="offerRows"></div></div>
-<div class="card" id="offerDetail"><b>DETAILS - Halloum + w2iyet labne + Akkawi bi 500 alf</b><p class="muted">L offer bi kalem l owner: Halloum + w2iyet labne + Akkawi bi 500 alf, delivery bass.<br>AI fhema hek: Zbon byekhod l 3 items bi $5.50 total, la talabiyet delivery.</p><p><b>Orders estafado: 7 orders | Status: ACTIVE | From 22 Dec - To 25 Dec</b></p><div class="row"><span style="background:#f3f4f6;padding:20px;border-radius:10px"><b>[SOURA L OFFER]</b></span><button class="g" onclick="alert('Ghayyer l soura')">Add / Ghayyer Soura</button><button class="g" onclick="alert('Edit offer')">Edit</button><button class="g" onclick="alert('Paused')">Pause</button><button class="r" onclick="alert('Deleted')">Delete</button></div><p class="muted">Bas yekbos 3al row, byeftah l details. Bas yekbos marra tenye, bysakker.</p></div>
+<section id="page-orders" class="hidden">
+<h2>Orders</h2>
+<div id="ordersList"></div>
 </section>
 
-<section id="catalog" class="hide">
-<div style="background:#0b7a43;color:#fff;padding:14px;border-radius:12px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px"><b>Catalog - <span id="catCount">60</span> items</b><div class="row"><button class="a" style="background:#fff;color:#0b7a43" onclick="document.getElementById('addBox').classList.toggle('hide')">+ Add Item</button><button class="g" onclick="document.getElementById('impBox').classList.toggle('hide')">Import Excel</button><button class="gr" id="syncBtn" onclick="toggleSync()">Sync POS: Off</button></div></div><br>
-<div id="addBox" class="card hide"><div class="grid2"><div><b>1. Add Item</b><br><select id="nCat"><option>Drinks</option><option>Dairy</option><option>Kilo</option><option>Grocery</option><option>Household</option><option>Meat</option></select><input id="nName" placeholder="Name of item - Pepsi 2.25L"><div class="row"><input id="nPrice" placeholder="Price $ 1.80"><input placeholder="Aw Price / kg -"></div><select id="nStock"><option>Mawjoud</option><option>Out of Stock</option></select><button class="g">+ Zid Soura (optional)</button><button class="g" onclick="alert('Scan Barcode')">Scan Barcode</button><button class="a" onclick="addItem()">Save Item</button></div><div><b>2. Import Excel / CSV</b><div class="card" style="text-align:center;background:#f9fafb"><h3>Drag file hon</h3>aw<br><br><button class="g" onclick="alert('Ekhtar l file')">Browse File</button></div><div class="card"><b>Bas yousal l file, mnfarji:</b><p>12 item jdid<br>5 as3ar tghayyaret<br>3 items ghabet<br><b>Confirmed?</b></p></div><div class="row"><button class="a" onclick="alert('Import confirmed')">Yes, Confirm</button><button class="gr" onclick="alert('3addil shi')">3addil shi</button></div></div></div><div><b>3. Sync POS</b><p class="muted">API Real-time - Ahla shi, deghre byetghayyar<br>Export Automatic - L file byousal lahala kel se3a/yom<br>Import Manual - Enta bta3mel export w import<br>Barcode Scan - Btemsah, btektob quantity + price</p><button class="a" onclick="alert('Khtar w Kammel')">Khtar w Kammel</button></div></div>
-<div id="impBox" class="card hide" style="text-align:center"><b>Drag file hon</b><br>aw<br><br><button class="g" onclick="alert('Browse file')">Browse File</button></div>
-<div class="card"><input placeholder="Search..." oninput="catRender(this.value)"><div id="catList" style="margin-top:10px"></div></div>
-<div class="card priority"><b>Import jdid wosel, hol l teghyirat 3al catalog:</b><p>- 12 item jdid nzad<br>- 5 as3ar tghayyaret (Pepsi $1.80 -> $1.90)<br>- 3 items ghabet men l file</p><div class="row"><button class="a" onclick="alert('Import confirmed')">Yes, Confirm</button><button class="gr" onclick="alert('3addil shi')">3addil shi</button></div></div>
+<section id="page-catalog" class="hidden">
+<h2>Catalog <span class="muted" id="catCount"></span></h2>
+<div class="grid" id="catalogList"></div>
 </section>
 
-<section id="stats" class="hide"><div style="background:#0b7a43;color:#fff;padding:14px;border-radius:12px;display:flex;justify-content:space-between;align-items:center"><b>Stats - Lyom</b><div class="row"><button style="background:#fff;color:#0b7a43;border:0;padding:8px 14px;border-radius:8px">Lyom</button><button class="a">Hal Jem3a</button><button class="a">Hal Shaher</button></div></div><br>
-<div class="grid4"><div class="card"><span class="muted">Orders</span><h1>47</h1><span class="green">+12% 3an mberih</span></div><div class="card"><span class="muted">Revenue</span><h1>$612</h1><span class="green">majmou3 lyom</span></div><div class="card"><span class="muted">Avg Order</span><h1>$13.00</h1><span class="green">motawassat | talab</span></div><div class="card"><span class="muted">Complaints</span><h1>2</h1><span class="green">shakawa lyom</span></div></div>
-<div class="grid2"><div class="card"><b>Aktar items ntalabo</b><p>Pepsi 2.25L</p><div class="row"><div class="bar" style="width:80%"></div><b>38</b></div><p>Halloumi 250g</p><div class="row"><div class="bar" style="width:65%"></div><b>29</b></div><p>Tomatoes (kg)</p><div class="row"><div class="bar" style="width:55%"></div><b>24</b></div><p>Bread</p><div class="row"><div class="bar" style="width:48%"></div><b>21</b></div><p>Lay's Cheese</p><div class="row"><div class="bar" style="width:40%"></div><b>18</b></div></div>
-<div class="card"><b>Aktar wa2t fi talab</b><div class="row" style="align-items:flex-end;height:150px"><div class="bcol"><b>12</b><div class="bfill" style="height:50px"></div>9-11</div><div class="bcol"><b>28</b><div class="bfill" style="height:110px"></div>11-1</div><div class="bcol"><b>19</b><div class="bfill" style="height:80px"></div>1-3</div><div class="bcol"><b>15</b><div class="bfill" style="height:65px"></div>3-5</div><div class="bcol"><b>34</b><div class="bfill" style="height:135px"></div>5-7</div><div class="bcol"><b>26</b><div class="bfill" style="height:100px"></div>7-9</div></div></div></div>
-<div class="card"><b>AI vs Human</b><p class="green"><b>AI kammalet lahalha: 41 order (87%)</b></p><p>Human dakhal: 6 orders (13%) - confirmation, complaint, aw so2al gharib</p><p class="muted">Repeat customers lyom: 18 men 47, ya3ne zbon byerja3</p></div>
+<section id="page-info" class="hidden">
+<h2>Info</h2>
+<div class="card">
+<p><b>Shop:</b> etlobne</p>
+<p><b>Orders natrin Received:</b> <span id="infoWait"></span></p>
+<p><b>Total orders:</b> <span id="infoOrders"></span></p>
+<p><b>Catalog:</b> <span id="infoCatalog"></span> products</p>
+</div>
 </section>
+</main>
+</div>
 
-<section id="settings" class="hide">
-<div style="background:#0b7a43;color:#fff;padding:14px;border-radius:12px;display:flex;justify-content:space-between"><b>Settings - Rules w Khayar l Mahal</b><b>Demo Supermarket</b></div><br>
-<div class="card"><h2>Mahal</h2><p>Esem: Demo Supermarket<br>Saa3at l shoghol: 8am - 10pm<br>Delivery fee: $1.50, free fo2 $30<br>Min order: $5</p></div>
-<div class="card"><h2>Logha</h2><p>English + Arabic zghir (default)<br>Arabic kello<br>English bass</p></div>
-<div class="card"><h2>AI Rules</h2><p>Confirmation fo2 $50: ON<br>Badil eza out of stock: 3-4 options<br>Complaint: deghre la human</p></div>
-<div class="card"><h2>Notifications</h2><p>Order jdid: ON<br>Complaint: ON<br>Confirmation matloub: ON</p></div>
-<p class="muted"><b>Kel rule: Recommended menna, w khayar l mahal huwe li byemshe</b></p>
-<div class="card"><div class="setrow"><div><b>Orders men ra2em mish Lebnene</b><br><span class="green">Recommended: Mamnoud - risk scam</span></div><div><b>Khayar l mahal: Mamnoud</b><br><span class="red">Risk eza ghayyar: Risk ma byet7ammal</span></div><button class="a" onclick="alert('Edit rule')">Edit</button></div>
-<div class="setrow"><div><b>Edit order abel Dispatched</b><br><span class="green">Recommended: Mowafa2et mwazaf</span></div><div><b>Khayar l mahal: Mowafa2et mwazaf</b><br><span class="red">Risk eza ghayyar: Yemken order toli3 w nkhsar</span></div><button class="a" onclick="alert('Edit rule')">Edit</button></div>
-<div class="setrow"><div><b>Cancel order</b><br><span class="green">Recommended: Mowafa2et mwazaf</span></div><div><b>Khayar l mahal: Mowafa2et mwazaf</b><br><span class="red">Risk eza ghayyar: Yemken order toli3 w nkhsar</span></div><button class="a" onclick="alert('Edit rule')">Edit</button></div>
-<div class="setrow"><div><b>Minimum order $10</b><br><span class="green">Recommended: Exception bi mowafa2et mahal</span></div><div><b>Khayar l mahal: Exception bi mowafa2et mahal</b><br><span class="red">Risk eza ghayyar: Delivery khsara taht $10</span></div><button class="a" onclick="alert('Edit rule')">Edit</button></div>
-<div class="setrow"><div><b>Escalation Received</b><br><span class="green">Recommended: 2 mins + 4 mins + khabber zbon</span></div><div><b>Khayar l mahal: 2 mins + 4 mins</b><br><span class="red">Risk eza ghayyar: Ta2khir bala 3elem</span></div><button class="a" onclick="alert('Edit rule')">Edit</button></div>
-<div class="setrow"><div><b>Offers la l zbon</b><br><span class="green">Recommended: Bass eza sa2al aw item elo offer</span></div><div><b>Khayar l mahal: Bass eza sa2al aw item</b><br><span class="red">Risk eza ghayyar: Offers kteer btz3ej</span></div><button class="a" onclick="alert('Edit rule')">Edit</button></div></div>
-<div class="card"><h2>Team w Permissions</h2><p>Dashboard users: 1 • View-only for owner: ON<br>Who can create / pause offers? Owner only<br>Order routing: Owner - iPad, backup Owner</p><button class="a" onclick="alert('Settings saved')">Save Settings</button></div>
-</section>
-</main></div>
 <script>
-let showAll=false;
-let waiting=[{id:"#1044",c:"Ahmad",a:"Ras El Nabaa",t:"$14.50",w:"04:10",chat:"3m 20s",note:"2x Pepsi 2.25L, 1x Bread, 1kg Tomatoes"},{id:"#1045",c:"Sara",a:"Msaytbeh",t:"$8.00",w:"02:30",chat:"2m 05s",note:"Minimum $8 < $10 - badda approval"},{id:"#1046",c:"Lina",a:"Noueiry",t:"$22.00",w:"01:15",chat:"1m 40s",note:"1x Halloumi, 2x Pepsi, 1x Eggs"},{id:"#1047",c:"Omar",a:"Tayoune",t:"$11.50",w:"00:45",chat:"1m 10s",note:"1x Milk, 1x Bread, 1x Chips"}];
-let dashOrders=[{id:"#1043",c:"Karim",a:"Pickup",t:"$22.00",chat:"4m 10s",r:"0m 45s",p:"12m",s:"Preparing"},{id:"#1041",c:"Maya",a:"Tayoune",t:"$18.30",chat:"2m 50s",r:"1m 10s",p:"9m",s:"Dispatched"},{id:"#1040",c:"Lina",a:"Noueiry",t:"$31.00",chat:"5m 00s",r:"0m 30s",p:"15m",s:"Preparing"}];
-let offers=[{t:"2 Pepsi 2.25L bi se3er wahad",s:"ACTIVE",w:"La wa2t ma owner ywa2fo",img:"Mawjoude"},{t:"Halloum + w2iyet labne + Akkawi bi 500 alf",s:"ACTIVE",w:"22 Dec - 25 Dec",img:"Mawjoude"},{t:"Ekhod 3 Lay's w edfa3 2",s:"PAUSED",w:"Mwa2af haliyan",img:"La2"},{t:"1L Juice + 1x Chips bi $2",s:"EXPIRED",w:"Khalas wa2to",img:"Mawjoude"}];
-let cats=[["Pepsi 2.25L","Drinks","$1.80","Mawjoud"],["Halloumi 250g","Dairy","$3.50","Mawjoud"],["Tomatoes","Kilo","$1.20 / kg","Mawjoud"],["Chicken Breast","Kilo","$5.50 / kg","Out of Stock"],["Labne 500g","Dairy","$3.60","Mawjoud"],["Jebne Ikkawi","Dairy","$5.40","Mawjoud"],["Milk 1L","Dairy","$2.00","Mawjoud"],["Bread","Grocery","$1.00","Mawjoud"],["Pepsi 1L","Drinks","$1.35","Mawjoud"],["Pepsi 330ml","Drinks","$0.85","Mawjoud"],["Chips","Grocery","$1.25","Mawjoud"],["Eggs 30","Dairy","$5.80","Mawjoud"],["Yogurt","Dairy","$1.70","Mawjoud"],["Butter","Dairy","$4.40","Mawjoud"],["Cheese Slices","Dairy","$4.60","Mawjoud"],["Olive Oil","Grocery","$11.00","Mawjoud"],["Pasta 500g","Grocery","$1.85","Mawjoud"],["Rice 1kg","Grocery","$2.50","Mawjoud"],["Sugar 1kg","Grocery","$1.65","Mawjoud"],["Coffee 200g","Grocery","$7.20","Mawjoud"],["Tea 100g","Grocery","$2.10","Mawjoud"],["Juice Orange 1L","Drinks","$2.35","Mawjoud"],["Water 6x1.5L","Drinks","$1.50","Mawjoud"],["Chocolate","Grocery","$1.65","Mawjoud"],["Biscuits","Grocery","$1.05","Mawjoud"],["Honey","Grocery","$8.10","Mawjoud"],["Jam","Grocery","$2.90","Mawjoud"],["Cornflakes","Grocery","$3.50","Mawjoud"],["Tomato Sauce","Grocery","$1.40","Mawjoud"],["Tuna","Grocery","$2.65","Mawjoud"],["Beans","Grocery","$1.95","Mawjoud"],["Chickpeas","Grocery","$1.75","Mawjoud"],["Lentils","Grocery","$1.50","Mawjoud"],["Flour 1kg","Grocery","$1.30","Mawjoud"],["Salt","Grocery","$0.60","Mawjoud"],["Shampoo","Household","$4.30","Mawjoud"],["Soap","Household","$1.05","Mawjoud"],["Toothpaste","Household","$2.35","Mawjoud"],["Tissues","Household","$1.65","Mawjoud"],["Detergent","Household","$4.70","Mawjoud"],["Sponge","Household","$0.50","Mawjoud"],["Aluminum Foil","Household","$1.85","Mawjoud"],["Minced Meat 1kg","Meat","$12.90","Mawjoud"],["Hotdog","Meat","$3.80","Mawjoud"],["Frozen Peas","Grocery","$2.20","Mawjoud"],["Frozen Fries","Grocery","$2.70","Mawjoud"],["Ice Cream 1L","Dairy","$5.40","Mawjoud"],["Orange 1kg","Kilo","$2.20 / kg","Mawjoud"],["Banana 1kg","Kilo","$1.85 / kg","Mawjoud"],["Apple 1kg","Kilo","$3.25 / kg","Mawjoud"],["Cucumber 1kg","Kilo","$1.40 / kg","Mawjoud"],["Tomato 1kg","Kilo","$1.30 / kg","Mawjoud"],["Potato 1kg","Kilo","$1.10 / kg","Mawjoud"],["Onion 1kg","Kilo","$0.95 / kg","Mawjoud"],["Carrot 1kg","Kilo","$1.20 / kg","Mawjoud"],["Lettuce","Kilo","$0.85","Mawjoud"],["Mint","Kilo","$0.50","Mawjoud"],["Parsley","Kilo","$0.40","Mawjoud"],["Basil","Kilo","$0.60","Mawjoud"],["Dates 500g","Grocery","$4.30","Mawjoud"],["Nuts Mix 500g","Grocery","$8.10","Mawjoud"]];
-function show(id,b){document.querySelectorAll("main section").forEach(s=>s.classList.add("hide"));document.getElementById(id).classList.remove("hide");if(b&&b.parentElement&&b.parentElement.classList.contains("side")){document.querySelectorAll(".side button").forEach(x=>x.classList.remove("on"));b.classList.add("on")}render()}
-function toggleQueue(){showAll=!showAll;render()}
-function receiveWait(i){let o=waiting.splice(i,1)[0];dashOrders.unshift({id:o.id,c:o.c,a:o.a,t:o.t,chat:o.chat,r:"0m 20s",p:"0m",s:"Preparing"});render()}
+let orders=[
+{id:1044,name:"Ahmad",items:"2 items",total:"$18.50",status:"waiting"},
+{id:1045,name:"Maya",items:"1 item",total:"$9.00",status:"waiting"},
+{id:1046,name:"Lina",items:"3 items",total:"$27.25",status:"waiting"},
+{id:1047,name:"Karim",items:"1 item",total:"$12.00",status:"waiting"},
+{id:1043,name:"Sara",items:"2 items",total:"$15.75",status:"received"},
+{id:1042,name:"Omar",items:"1 item",total:"$7.50",status:"received"}
+];
+
+let catalog=[];
+for(let i=1;i<=60;i++){
+catalog.push({name:"Product "+i,price:"$"+(3+i%12)+".00"});
+}
+
+function showPage(page){
+["dash","orders","catalog","info"].forEach(function(p){
+document.getElementById("page-"+p).classList.toggle("hidden",p!==page);
+});
+document.getElementById("navDash").classList.toggle("active",page==="dash");
+document.getElementById("navOrders").classList.toggle("active",page==="orders");
+document.getElementById("navCatalog").classList.toggle("active",page==="catalog");
+document.getElementById("navInfo").classList.toggle("active",page==="info");
+}
+
+function receiveOrder(id){
+let order=orders.find(function(o){return o.id===id;});
+if(order){order.status="received";}
+render();
+}
+
+function orderCard(o,showButton){
+return '<div class="card"><div class="row"><div><b>#'+o.id+' - '+o.name+'</b><div class="muted">'+o.items+' - '+o.total+' - '+o.status+'</div></div>'+
+(showButton?'<button class="btn" onclick="receiveOrder('+o.id+')">Received</button>':'')+
+'</div></div>';
+}
+
 function render(){
-let list=showAll?waiting:waiting.slice(0,2);
-document.getElementById("waitingList").innerHTML=list.map((x,i)=>`<div class="card priority"><div class="row" style="justify-content:space-between"><b>NEW ORDER ${x.id} - ${x.c} &nbsp; <span class="red">${x.w}</span></b><span class="muted">AI chat: ${x.chat}</span></div><p class="muted">${x.a} | Total ${x.t}<br>${x.note}</p><div class="row"><button class="a" onclick="show('openorder',document.querySelectorAll('.side button')[0])">Open Order</button><button class="a" onclick="receiveWait(${waiting.indexOf(x)})">Received</button><button class="r" onclick="receiveWait(${waiting.indexOf(x)});alert('Rejected')">Reject</button></div></div>`).join("");
+let waiting=orders.filter(function(o){return o.status==="waiting";});
+let shown=waiting.slice(0,2);
+
 document.getElementById("sideWait").textContent=waiting.length;
-document.getElementById("queueMore").classList.toggle("hide",!(waiting.length>2&&!showAll));
-document.getElementById("moreCount")&&(document.getElementById("moreCount").textContent=waiting.length-2);document.getElementById("topWait").textContent=waiting.length;
-document.getElementById("dashOrders").innerHTML=dashOrders.map((x,i)=>`<div class="orow"><span>${x.id}</span><span>${x.c}</span><span>${x.a}</span><span>${x.t}</span><span>${x.chat}</span><span>${x.r}</span><span>${x.p}</span><span>${x.s}</span><button class="g" onclick="nextDash(${i})">${x.s=="Preparing"?"Dispatched":"Delivered"}</button></div>`).join("");
-document.getElementById("offerRows").innerHTML=offers.map(x=>`<div class="crow" style="cursor:pointer" onclick="document.getElementById('offerDetail').scrollIntoView()"><b>${x.t}</b><span><b>${x.s}</b></span><span>${x.w}</span><span>${x.img}</span><b>></b></div>`).join("");catRender("")}
-function nextDash(i){dashOrders[i].s=dashOrders[i].s=="Preparing"?"Dispatched":"Delivered";render()}
-function catRender(q){q=q||"";let f=cats.filter(x=>x[0].toLowerCase().includes(q.toLowerCase()));document.getElementById("catCount").textContent=cats.length;document.getElementById("sideCat").textContent=cats.length;document.getElementById("catList").innerHTML=`<div class="crow head"><span>Item</span><span>Category</span><span>Price</span><span>Stock</span><span></span></div>`+f.map(x=>`<div class="crow"><b>${x[0]}</b><span>${x[1]}</span><b>${x[2]}</b><span class="${x[3]=='Mawjoud'?'stock':'out'}">${x[3]}</span><button class="g" onclick="editPrice(${cats.indexOf(x)})">Edit Price</button></div>`).join("")}
-function editPrice(i){let n=prompt("Se3er jdid la "+cats[i][0],cats[i][2]);if(n)cats[i][2]=n;catRender("")}
-function toggleSync(){let b=document.getElementById("syncBtn");b.textContent=b.textContent.includes("Off")?"Sync POS: On":"Sync POS: Off"}
-function addItem(){let n=document.getElementById("nName").value,p=document.getElementById("nPrice").value;if(!n||!p)return alert("3abbe l esem w l se3er");cats.unshift([n,document.getElementById("nCat").value,"$"+p,document.getElementById("nStock").value]);document.getElementById("nName").value="";document.getElementById("nPrice").value="";catRender("");alert("Item nzed")}
-function addOffer(){let t=document.getElementById("offerText").value;if(!t)return alert("Ektob l offer awwal");offers.unshift({t:t,s:"ACTIVE",w:"La wa2t ma owner ywa2fo",img:"Mawjoude"});document.getElementById("offerText").value="";render()}
+document.getElementById("topWait").textContent=waiting.length;
+document.getElementById("infoWait").textContent=waiting.length;
+document.getElementById("infoOrders").textContent=orders.length;
+document.getElementById("infoCatalog").textContent=catalog.length;
+document.getElementById("catCount").textContent="("+catalog.length+" products)";
+
+document.getElementById("waitingList").innerHTML=
+shown.length?shown.map(function(o){return orderCard(o,true);}).join(""):'<div class="card">Ma fi orders natrin.</div>';
+
+let rest=waiting.length-shown.length;
+document.getElementById("moreWait").textContent=
+rest>0?("Fi "+rest+" orders ba3don natrin, byezharo ba3ed ma tekbus Received."):"";
+
+document.getElementById("ordersList").innerHTML=
+orders.map(function(o){return orderCard(o,o.status==="waiting");}).join("");
+
+document.getElementById("catalogList").innerHTML=
+catalog.map(function(p){return '<div class="card"><b>'+p.name+'</b><div class="muted">'+p.price+'</div></div>';}).join("");
+}
+
 render();
 </script>
+</body>
+</html>
