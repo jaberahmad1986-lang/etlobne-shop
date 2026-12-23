@@ -10,10 +10,10 @@ header{background:#0b7a43;color:#fff;padding:16px 20px;display:flex;justify-cont
 .side button{display:block;width:100%;text-align:left;border:0;background:#fff;padding:12px;border-radius:10px;cursor:pointer;font-size:16px}
 .side button.on{background:#e6f4ec;color:#0b7a43;font-weight:bold}
 main{flex:1;min-width:0}.card{background:#fff;border:1px solid #e5e7eb;padding:16px;border-radius:14px;margin-bottom:14px}
-.priority{border-left:5px solid #d97706}.urgent{border-left:5px solid #dc2626}.hide{display:none}
+.priority{border-left:5px solid #d97706}.urgent{border-left:5px solid #dc2626}.done{border-left:5px solid #0b7a43;opacity:.85}.hide{display:none}
 .red{color:#dc2626;font-weight:bold}.green{color:#0b7a43;font-weight:bold}.muted{color:#6b7280}
 input,select,textarea{width:100%;padding:11px;margin:6px 0;border:1px solid #ddd;border-radius:10px;box-sizing:border-box}
-button{cursor:pointer}button.a{background:#0b7a43;color:#fff;border:0;padding:10px 14px;border-radius:9px}
+button{cursor:pointer}button.a{background:#0b7a43;color:#fff;border:0;padding:10px 14px;border-radius:9px;text-decoration:none;display:inline-block}
 button.r{background:#dc2626;color:#fff;border:0;padding:10px 14px;border-radius:9px}
 button.g{background:#e5e7eb;border:0;padding:10px 14px;border-radius:9px;text-decoration:none;color:#111;display:inline-block}
 button.on{background:#0b7a43;color:#fff}
@@ -47,8 +47,7 @@ button.on{background:#0b7a43;color:#fff}
 <h2 class="muted">PRIORITY - Action needed now</h2>
 <div id="waitingList"></div>
 <div id="queueMore" class="card hide" style="text-align:center"><b><span id="moreCount"></span> more orders waiting</b><p class="muted">When you press Received, the next order moves up.</p></div>
-<div class="card urgent" id="dashComplaint"><b class="red">COMPLAINT - Jad | Order #1042 | Waiting 12m</b><p class="muted">Pepsi warm / late delivery | Call after 7 PM</p>
-<div class="row" style="justify-content:flex-end"><button class="r" onclick="show('complaints',document.querySelectorAll('.side button')[2])">Open Complaint</button></div></div>
+<div id="dashComplaint"></div>
 <h2>Preparing / Dispatched</h2><div id="dashOrders"></div>
 </section>
 
@@ -79,12 +78,14 @@ button.on{background:#0b7a43;color:#fff}
 <button class="g" onclick="document.getElementById('aiEdit').classList.add('hide')">Fix Edit</button></div></div></div>
 </div></section>
 
-<section id="complaints" class="hide"><div class="card urgent" id="complaintCard">
-<h2 class="red">NEW - Late order / Pepsi warm</h2>
-<p><b>Customer:</b> Jad<br><b>Order:</b> #1042<br><b>Complaint:</b> Pepsi warm / late delivery<br><b>Best time to call:</b> After 7 PM</p>
-<p id="compStatus"><b>Status: Open</b></p>
-<div class="row"><a class="a" style="text-decoration:none" href="tel:+9613000000">Call Customer</a>
-<button class="g" onclick="resolveComplaint()">Mark Resolved</button></div></div></section>
+<section id="complaints" class="hide">
+<h2>Complaints</h2>
+<div class="card"><b>Open now: <span id="compOpenCount"></span></b> &nbsp;|&nbsp;
+<b>This month: <span id="compMonthCount"></span></b> &nbsp;|&nbsp;
+<b>Average time to resolve: <span id="compAvg"></span></b></div>
+<h3 class="red">Open</h3><div id="compOpen"></div>
+<h3 class="green">Resolved</h3><div id="compResolved"></div>
+</section>
 
 <section id="offers" class="hide">
 <div style="background:#0b7a43;color:#fff;padding:14px;border-radius:12px;display:flex;justify-content:space-between"><b>Offers</b>
@@ -120,7 +121,7 @@ button.on{background:#0b7a43;color:#fff}
 <div class="card"><span class="muted">Orders</span><h1 id="stOrders">47</h1></div>
 <div class="card"><span class="muted">Revenue</span><h1 id="stRevenue">$612</h1></div>
 <div class="card"><span class="muted">Avg Order</span><h1 id="stAvg">$13.00</h1></div>
-<div class="card"><span class="muted">Complaints</span><h1 id="stComp">2</h1></div></div>
+<div class="card"><span class="muted">Complaints</span><h1 id="stComp">2</h1><span class="muted" id="stCompAvg"></span></div></div>
 <div class="card"><b>Top items</b><p>Pepsi 2.25L</p><div class="bar" style="width:80%"></div><p>Halloumi 250g</p><div class="bar" style="width:65%"></div><p>Tomatoes</p><div class="bar" style="width:55%"></div></div>
 <div class="card"><b>AI vs Human</b><p class="green" id="stAI">AI completed alone: 41 orders (87%)</p><p id="stHuman">Human stepped in: 6 orders (13%)</p></div>
 </section>
@@ -139,7 +140,7 @@ button.on{background:#0b7a43;color:#fff}
 </main></div>
 
 <script>
-let showAll=false,filter="All",editApplied=false;
+let showAll=false,filter="All",editApplied=false,statsPeriod="today";
 let orders=[
 {id:1044,c:"Ahmad",a:"Ras El Nabaa",t:15.60,w:"04:10",chat:"3m 20s",note:"2x Pepsi, Bread, Tomatoes",s:"Waiting"},
 {id:1045,c:"Sara",a:"Msaytbeh",t:8.00,w:"02:30",chat:"2m 05s",note:"Below minimum $10 - needs approval",s:"Waiting"},
@@ -148,15 +149,20 @@ let orders=[
 {id:1043,c:"Karim",a:"Pickup",t:22.00,w:"",chat:"4m 10s",note:"",s:"Preparing"},
 {id:1041,c:"Maya",a:"Tayoune",t:18.30,w:"",chat:"2m 50s",note:"",s:"Dispatched"},
 {id:1040,c:"Lina",a:"Noueiry",t:31.00,w:"",chat:"5m 00s",note:"",s:"Preparing"}];
+let now=Date.now();
+let complaints=[
+{id:1,c:"Jad",order:1042,phone:"+9613000000",text:"Pepsi warm / late delivery",note:"Best time to call: After 7 PM",created:now-12*60000,resolved:null},
+{id:2,c:"Maya",order:1038,phone:"+9613000000",text:"Missing bread from order",note:"",created:now-2*86400000,resolved:now-2*86400000+18*60000},
+{id:3,c:"Karim",order:1031,phone:"+9613000000",text:"Wrong cheese sent",note:"",created:now-5*86400000,resolved:now-5*86400000+35*60000}];
 let offers=[
 {t:"2 Pepsi 2.25L for the price of 1",s:"ACTIVE",w:"Until owner stops it",img:"Yes"},
 {t:"Halloumi + Labne + Akkawi bundle $5.50",s:"ACTIVE",w:"22 Dec - 25 Dec",img:"Yes"},
 {t:"Buy 3 Lay's, pay for 2",s:"PAUSED",w:"Paused now",img:"No"},
 {t:"1L Juice + Chips $2",s:"EXPIRED",w:"Ended",img:"Yes"}];
 let cats=[["Pepsi 2.25L","Drinks","$1.80","In Stock"],["Halloumi 250g","Dairy","$3.50","In Stock"],["Tomatoes","Kilo","$1.20 / kg","In Stock"],["Chicken Breast","Kilo","$5.50 / kg","Out of Stock"],["Labne 500g","Dairy","$3.60","In Stock"],["Akkawi Cheese","Dairy","$5.40","In Stock"],["Milk 1L","Dairy","$2.00","In Stock"],["Bread","Grocery","$1.00","In Stock"],["Pepsi 1L","Drinks","$1.35","In Stock"],["Pepsi 330ml","Drinks","$0.85","In Stock"],["Chips","Grocery","$1.25","In Stock"],["Eggs 30","Dairy","$5.80","In Stock"],["Yogurt","Dairy","$1.70","In Stock"],["Butter","Dairy","$4.40","In Stock"],["Cheese Slices","Dairy","$4.60","In Stock"],["Olive Oil","Grocery","$11.00","In Stock"],["Pasta 500g","Grocery","$1.85","In Stock"],["Rice 1kg","Grocery","$2.50","In Stock"],["Sugar 1kg","Grocery","$1.65","In Stock"],["Coffee 200g","Grocery","$7.20","In Stock"],["Tea 100g","Grocery","$2.10","In Stock"],["Juice Orange 1L","Drinks","$2.35","In Stock"],["Water 6x1.5L","Drinks","$1.50","In Stock"],["Chocolate","Grocery","$1.65","In Stock"],["Biscuits","Grocery","$1.05","In Stock"],["Honey","Grocery","$8.10","In Stock"],["Jam","Grocery","$2.90","In Stock"],["Cornflakes","Grocery","$3.50","In Stock"],["Tomato Sauce","Grocery","$1.40","In Stock"],["Tuna","Grocery","$2.65","In Stock"],["Beans","Grocery","$1.95","In Stock"],["Chickpeas","Grocery","$1.75","In Stock"],["Lentils","Grocery","$1.50","In Stock"],["Flour 1kg","Grocery","$1.30","In Stock"],["Salt","Grocery","$0.60","In Stock"],["Shampoo","Household","$4.30","In Stock"],["Soap","Household","$1.05","In Stock"],["Toothpaste","Household","$2.35","In Stock"],["Tissues","Household","$1.65","In Stock"],["Detergent","Household","$4.70","In Stock"],["Sponge","Household","$0.50","In Stock"],["Aluminum Foil","Household","$1.85","In Stock"],["Minced Meat 1kg","Meat","$12.90","In Stock"],["Hotdog","Meat","$3.80","In Stock"],["Frozen Peas","Grocery","$2.20","In Stock"],["Frozen Fries","Grocery","$2.70","In Stock"],["Ice Cream 1L","Dairy","$5.40","In Stock"],["Orange 1kg","Kilo","$2.20 / kg","In Stock"],["Banana 1kg","Kilo","$1.85 / kg","In Stock"],["Apple 1kg","Kilo","$3.25 / kg","In Stock"],["Cucumber 1kg","Kilo","$1.40 / kg","In Stock"],["Tomato 1kg","Kilo","$1.30 / kg","In Stock"],["Potato 1kg","Kilo","$1.10 / kg","In Stock"],["Onion 1kg","Kilo","$0.95 / kg","In Stock"],["Carrot 1kg","Kilo","$1.20 / kg","In Stock"],["Lettuce","Kilo","$0.85","In Stock"],["Mint","Kilo","$0.50","In Stock"],["Parsley","Kilo","$0.40","In Stock"],["Basil","Kilo","$0.60","In Stock"],["Dates 500g","Grocery","$4.30","In Stock"]];
-let stats={today:["Today",47,"$612","$13.00",2,"AI completed alone: 41 orders (87%)","Human stepped in: 6 orders (13%)"],
-week:["This Week",298,"$3,940","$13.22",9,"AI completed alone: 261 orders (88%)","Human stepped in: 37 orders (12%)"],
-month:["This Month",1215,"$16,480","$13.56",34,"AI completed alone: 1,070 orders (88%)","Human stepped in: 145 orders (12%)"]};
+let stats={today:["Today",47,"$612","$13.00","AI completed alone: 41 orders (87%)","Human stepped in: 6 orders (13%)"],
+week:["This Week",298,"$3,940","$13.22","AI completed alone: 261 orders (88%)","Human stepped in: 37 orders (12%)"],
+month:["This Month",1215,"$16,480","$13.56","AI completed alone: 1,070 orders (88%)","Human stepped in: 145 orders (12%)"]};
 
 function show(id,b){document.querySelectorAll("main section").forEach(s=>s.classList.add("hide"));
 document.getElementById(id).classList.remove("hide");
@@ -171,8 +177,41 @@ document.getElementById("addedLine").innerHTML='2x Arabic Bread <b style="float:
 document.getElementById("orderTotal").textContent="17.20";document.getElementById("changeAmt").textContent="32.80";
 let o=orders.find(x=>x.id===1044);if(o)o.t=17.20;
 document.getElementById("confirmEdit").textContent="Sent to Customer"}
-function resolveComplaint(){document.getElementById("compStatus").innerHTML="<b>Status: Resolved</b>";
-document.getElementById("compDot").textContent="";document.getElementById("dashComplaint").classList.add("hide")}
+
+function fmtTime(t){return new Date(t).toLocaleString([], {day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"})}
+function mins(a,b){return Math.max(1,Math.round((b-a)/60000))}
+function avgResolve(list){let r=list.filter(c=>c.resolved);if(!r.length)return "-";
+return Math.round(r.reduce((s,c)=>s+mins(c.created,c.resolved),0)/r.length)+" min"}
+function resolveComplaint(id){let c=complaints.find(x=>x.id===id);c.resolved=Date.now();render()}
+function reopenComplaint(id){let c=complaints.find(x=>x.id===id);c.resolved=null;render()}
+function complaintCard(c){let open=!c.resolved;
+return `<div class="card ${open?"urgent":"done"}">
+<b class="${open?"red":"green"}">${open?"OPEN":"RESOLVED"} - ${c.text}</b>
+<p><b>Customer:</b> ${c.c} &nbsp; <b>Order:</b> #${c.order}<br>
+<b>Received:</b> ${fmtTime(c.created)}<br>
+${open?`<b>Waiting:</b> ${mins(c.created,Date.now())} min`:`<b>Resolved:</b> ${fmtTime(c.resolved)}<br><b>Took:</b> ${mins(c.created,c.resolved)} min to resolve`}
+${c.note?`<br><span class="muted">${c.note}</span>`:""}</p>
+<div class="row"><a class="a" href="tel:${c.phone}">Call Customer</a>
+${open?`<button class="g" onclick="resolveComplaint(${c.id})">Mark Resolved</button>`
+:`<button class="g" onclick="reopenComplaint(${c.id})">Reopen</button>`}</div></div>`}
+function renderComplaints(){
+let open=complaints.filter(c=>!c.resolved),done=complaints.filter(c=>c.resolved);
+document.getElementById("compDot").textContent=open.length?"●"+open.length:"";
+document.getElementById("compOpenCount").textContent=open.length;
+document.getElementById("compMonthCount").textContent=complaints.length;
+document.getElementById("compAvg").textContent=avgResolve(complaints);
+document.getElementById("compOpen").innerHTML=open.length?open.map(complaintCard).join(""):'<div class="card">No open complaints.</div>';
+document.getElementById("compResolved").innerHTML=done.length?done.map(complaintCard).join(""):'<div class="card">No resolved complaints yet.</div>';
+document.getElementById("dashComplaint").innerHTML=open.length?
+`<div class="card urgent"><b class="red">COMPLAINT - ${open[0].c} | Order #${open[0].order} | Waiting ${mins(open[0].created,Date.now())}m</b>
+<p class="muted">${open[0].text}</p><div class="row" style="justify-content:flex-end">
+<button class="r" onclick="show('complaints',document.querySelectorAll('.side button')[2])">Open Complaint</button></div></div>`:"";
+let days={today:1,week:7,month:31}[statsPeriod];
+let inPeriod=complaints.filter(c=>c.created>=Date.now()-days*86400000);
+document.getElementById("stComp").textContent=inPeriod.length;
+document.getElementById("stCompAvg").textContent="Avg resolve: "+avgResolve(inPeriod);
+}
+
 function toggleOffer(i){offers[i].s=offers[i].s==="ACTIVE"?"PAUSED":"ACTIVE";render();openOffer(i)}
 function deleteOffer(i){offers.splice(i,1);document.getElementById("offerDetail").classList.add("hide");render()}
 function openOffer(i){let o=offers[i],d=document.getElementById("offerDetail");d.classList.remove("hide");
@@ -192,10 +231,10 @@ cats.unshift([n,document.getElementById("nCat").value,"$"+p,document.getElementB
 document.getElementById("nName").value="";document.getElementById("nPrice").value="";catRender("")}
 function toggleSync(){let b=document.getElementById("syncBtn");b.textContent=b.textContent.includes("Off")?"Sync POS: On":"Sync POS: Off"}
 function confirmImport(){document.getElementById("importMsg").textContent="Import confirmed"}
-function setStats(k,b){let s=stats[k];b.parentElement.querySelectorAll("button").forEach(x=>x.classList.remove("on"));b.classList.add("on");
+function setStats(k,b){statsPeriod=k;let s=stats[k];b.parentElement.querySelectorAll("button").forEach(x=>x.classList.remove("on"));b.classList.add("on");
 document.getElementById("statsTitle").textContent="Stats - "+s[0];document.getElementById("stOrders").textContent=s[1];
 document.getElementById("stRevenue").textContent=s[2];document.getElementById("stAvg").textContent=s[3];
-document.getElementById("stComp").textContent=s[4];document.getElementById("stAI").textContent=s[5];document.getElementById("stHuman").textContent=s[6]}
+document.getElementById("stAI").textContent=s[4];document.getElementById("stHuman").textContent=s[5];renderComplaints()}
 function orderCard(o){return `<div class="card ${o.s==="Waiting"?"priority":""}"><div class="row" style="justify-content:space-between">
 <b>#${o.id} - ${o.c} ${o.w?`<span class="red">${o.w}</span>`:""}</b><span class="muted">${o.s} | AI chat ${o.chat}</span></div>
 <p class="muted">${o.a} | Total $${o.t.toFixed(2)}<br>${o.note}</p><div class="row">
@@ -215,6 +254,6 @@ document.getElementById("dashOrders").innerHTML=orders.filter(o=>o.s==="Preparin
 let f=filter==="All"?orders:orders.filter(o=>o.s===filter);
 document.getElementById("ordersList").innerHTML=f.length?f.map(orderCard).join(""):'<div class="card">No orders found.</div>';
 document.getElementById("offerRows").innerHTML=offers.map((o,i)=>`<div class="crow" style="cursor:pointer" onclick="openOffer(${i})"><b>${o.t}</b><span><b>${o.s}</b></span><span>${o.w}</span><span>${o.img}</span><b>></b></div>`).join("");
-catRender("")}
+catRender("");renderComplaints()}
 render();
 </script></body></html>
