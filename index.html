@@ -13,6 +13,7 @@ main{flex:1;min-width:0}.card{background:#fff;border:1px solid #e5e7eb;padding:1
 .clickable{cursor:pointer}.clickable:hover{border-color:#0b7a43}
 .priority{border-left:5px solid #d97706}.urgent{border-left:5px solid #dc2626}.done{border-left:5px solid #0b7a43;opacity:.85}.hide{display:none}
 .red{color:#dc2626;font-weight:bold}.green{color:#0b7a43;font-weight:bold}.muted{color:#6b7280}.ar{color:#6b7280;font-size:.92em}
+button .ar,a .ar{color:inherit}
 input,select,textarea{width:100%;padding:11px;margin:6px 0;border:1px solid #ddd;border-radius:10px;box-sizing:border-box}
 button{cursor:pointer}button.a{background:#0b7a43;color:#fff;border:0;padding:10px 14px;border-radius:9px;text-decoration:none;display:inline-block}
 button.r{background:#dc2626;color:#fff;border:0;padding:10px 14px;border-radius:9px}
@@ -124,7 +125,7 @@ button.on{background:#0b7a43;color:#fff}
 <label><input type="radio" name="lang" value="en" style="width:auto" onchange="setLang(this.value)"> English only</label></div>
 <div class="card"><h2 data-en="AI Rules" data-ar="قواعد الذكاء الاصطناعي"></h2><div id="aiRules"></div></div>
 <div class="card"><h2 data-en="Team" data-ar="الفريق"></h2><div id="teamSettings"></div>
-<button class="a" onclick="document.getElementById('saveMsg').textContent=t('Settings saved','تم حفظ الإعدادات')"><span data-en="Save Settings" data-ar="حفظ الإعدادات"></span></button>
+<button class="a" onclick="document.getElementById('saveMsg').innerHTML=t('Settings saved','تم حفظ الإعدادات')"><span data-en="Save Settings" data-ar="حفظ الإعدادات"></span></button>
 <p class="green" id="saveMsg"></p></div>
 </section>
 </main></div>
@@ -155,6 +156,7 @@ let orders=[
 function subtotal(o){return o.items.reduce((s,i)=>s+i[1]*i[2],0)}
 function delivery(o){return o.a==="Pickup"||subtotal(o)>=30?0:1.50}
 function total(o){return subtotal(o)+delivery(o)}
+function belowMin(o){return subtotal(o)<10}
 let now=Date.now();
 let complaints=[
 {id:1,c:"Jad",order:1042,phone:"+9613000000",text:"Pepsi warm / late delivery",textAr:"بيبسي ساخنة / تأخر التوصيل",note:"Best time to call: After 7 PM",noteAr:"أفضل وقت للاتصال: بعد 7 مساءً",created:now-12*60000,resolved:null},
@@ -197,8 +199,9 @@ function simulateOrder(){
 function openOrder(id){
   currentOrderId=id;
   let o=orders.find(x=>x.id===id); if(!o)return;
+  let receiveLabel=belowMin(o)?t("Approve below minimum & Receive","الموافقة على أقل من الحد الأدنى والاستلام"):t("Received","تم الاستلام");
   let action="";
-  if(o.s==="Waiting") action=`<button class="a" onclick="detailReceive(${o.id})">${t("Received","تم الاستلام")}</button><button class="r" onclick="rejectOrder(${o.id})">${t("Reject Order","رفض الطلب")}</button>`;
+  if(o.s==="Waiting") action=`<button class="a" onclick="detailReceive(${o.id})">${receiveLabel}</button><button class="r" onclick="rejectOrder(${o.id})">${t("Reject Order","رفض الطلب")}</button>`;
   if(o.s==="Preparing") action=`<button class="a" onclick="detailNext(${o.id})">${t("Dispatched","تم الإرسال")}</button>`;
   if(o.s==="Dispatched") action=`<button class="a" onclick="detailNext(${o.id})">${t("Delivered","تم التوصيل")}</button>`;
   if(o.s==="Delivered") action=`<b class="green">${t("Delivered","تم التوصيل")}</b>`;
@@ -225,6 +228,7 @@ function openOrder(id){
   <div class="grid2">
     <div class="card"><b>${t("Customer","الزبون")}: ${o.c}</b>
     <p class="muted">${o.a==="Pickup"?t("Pickup","استلام من المتجر"):o.a} | ${t("AI chat","محادثة الذكاء الاصطناعي")} ${o.chat}</p>
+    ${belowMin(o)&&o.s==="Waiting"?`<div style="background:#fef2f2;border:1px solid #fecaca;padding:12px;border-radius:10px"><b class="red">${t("Below minimum $10 - needs approval","أقل من الحد الأدنى $10 - يحتاج إلى موافقة")}</b></div>`:""}
     <p><b>${t("Items","المنتجات")}</b><br>${o.items.map(i=>`${i[1]}x ${itemName(i[0])} <b style="float:right">$${(i[1]*i[2]).toFixed(2)}</b>`).join("<br>")}</p>
     ${o.id===1044?`<p style="color:#d97706"><b>${t("Note: No bag, cold Pepsi","ملاحظة: بدون كيس، بيبسي باردة")}</b></p>
     <div style="background:#fef2f2;border:1px solid #fecaca;padding:12px;border-radius:10px"><b class="red">${t("CASH - PAYING $50","نقداً - يدفع $50")}<br>${t("CHANGE:","الباقي:")} $${(50-total(o)).toFixed(2)}</b></div>`:""}
@@ -304,14 +308,15 @@ document.getElementById("stAvg").textContent=s[4];document.getElementById("stAI"
 document.getElementById("stHuman").innerHTML=t(s[7],s[8]);
 document.getElementById("topItems").innerHTML=[["Pepsi 2.25L",80],["Halloumi 250g",65],["Tomatoes",55]].map(x=>`<p>${itemName(x[0])}</p><div class="bar" style="width:${x[1]}%"></div>`).join("")}
 
-function orderCard(o){let below=subtotal(o)<10;
+function orderCard(o){let below=belowMin(o);
+let receiveLabel=below?t("Approve below minimum & Receive","الموافقة على أقل من الحد الأدنى والاستلام"):t("Received","تم الاستلام");
 return `<div class="card clickable ${o.s==="Waiting"?"priority":""}" onclick="openOrder(${o.id})">
 <div class="row" style="justify-content:space-between">
 <b>#${o.id} - ${o.c} ${o.w?`<span class="red">${o.w}</span>`:""}</b><span class="muted">${t(o.s,statusAr[o.s])} | ${t("AI chat","محادثة الذكاء الاصطناعي")} ${o.chat}</span></div>
 <p class="muted">${o.a==="Pickup"?t("Pickup","استلام من المتجر"):o.a} | ${t("Subtotal","المجموع الفرعي")} $${subtotal(o).toFixed(2)} + ${t("Delivery","التوصيل")} ${delivery(o)===0?t("FREE","مجاني"):"$"+delivery(o).toFixed(2)} = <b>${t("Total","المجموع")} $${total(o).toFixed(2)}</b><br>
 ${o.items.map(i=>i[1]+"x "+itemName(i[0])).join(", ")}
 ${below?`<br><span class="red">${t("Below minimum $10 - needs approval","أقل من الحد الأدنى $10 - يحتاج إلى موافقة")}</span>`:""}</p><div class="row">
-${o.s==="Waiting"?`<button class="a" onclick="event.stopPropagation();receiveOrder(${o.id})">${t("Received","تم الاستلام")}</button><button class="r" onclick="event.stopPropagation();rejectOrder(${o.id})">${t("Reject","رفض")}</button>`:""}
+${o.s==="Waiting"?`<button class="a" onclick="event.stopPropagation();receiveOrder(${o.id})">${receiveLabel}</button><button class="r" onclick="event.stopPropagation();rejectOrder(${o.id})">${t("Reject","رفض")}</button>`:""}
 ${o.s==="Preparing"||o.s==="Dispatched"?`<button class="g" onclick="event.stopPropagation();nextStatus(${o.id})">${o.s==="Preparing"?t("Dispatched","تم الإرسال"):t("Delivered","تم التوصيل")}</button>`:""}
 </div></div>`}
 
