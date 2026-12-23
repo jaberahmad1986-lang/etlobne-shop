@@ -1,169 +1,280 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Shop Dashboard</title>
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Demo Supermarket - Dashboard</title>
 <style>
-  *{box-sizing:border-box;font-family:Arial,sans-serif}
-  body{margin:0;background:#f4f6f8;color:#222}
-  .layout{display:flex;min-height:100vh}
-  .sidebar{width:220px;background:#17202a;color:#fff;padding:20px}
-  .sidebar h2{margin-top:0}
-  .sidebar button{display:block;width:100%;text-align:left;background:none;border:0;color:#fff;padding:12px;border-radius:8px;cursor:pointer;font-size:16px}
-  .sidebar button.active,.sidebar button:hover{background:#2c3e50}
-  .dot{color:#ff4d4d;font-weight:bold}
-  .main{flex:1;padding:24px}
-  .top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
-  .btn{background:#16a34a;color:#fff;border:0;padding:11px 16px;border-radius:8px;cursor:pointer;font-weight:bold}
-  .btn.blue{background:#2563eb}.btn.gray{background:#64748b}.btn.red{background:#dc2626}
-  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin-top:18px}
-  .card{background:#fff;border-radius:12px;padding:16px;box-shadow:0 2px 8px rgba(0,0,0,.08)}
-  .status{display:inline-block;padding:4px 9px;border-radius:20px;background:#fef3c7;font-size:13px;font-weight:bold}
-  .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
-  .actions button{border:0;padding:9px 12px;border-radius:7px;cursor:pointer;color:#fff;background:#2563eb}
-  .muted{color:#666}.hidden{display:none}
-  @media(max-width:700px){.layout{display:block}.sidebar{width:100%}}
-</style>
-</head>
-<body>
-<div class="layout">
-  <aside class="sidebar">
-    <h2>Dashboard</h2>
-    <button id="navOrders" class="active" onclick="showPage('orders')">Orders</button>
-    <button id="navComplaints" onclick="showPage('complaints')">Complaints <span id="complaintDot"></span></button>
-    <button id="navStats" onclick="showPage('stats')">Stats</button>
-  </aside>
+body{font-family:Arial;background:#f4f5f7;margin:0;color:#1f2937}
+header{background:#0b7a43;color:#fff;padding:16px 20px;display:flex;justify-content:space-between}
+.wrap{display:flex;gap:16px;padding:16px;max-width:1250px;margin:auto;align-items:flex-start}
+.side{background:#fff;border:1px solid #e5e7eb;border-radius:14px;padding:12px;width:190px;position:sticky;top:16px}
+.side button{display:block;width:100%;text-align:left;border:0;background:#fff;padding:12px;border-radius:10px;cursor:pointer;font-size:16px}
+.side button.on{background:#e6f4ec;color:#0b7a43;font-weight:bold}
+main{flex:1;min-width:0}.card{background:#fff;border:1px solid #e5e7eb;padding:16px;border-radius:14px;margin-bottom:14px}
+.priority{border-left:5px solid #d97706}.urgent{border-left:5px solid #dc2626}.done{border-left:5px solid #0b7a43;opacity:.85}.hide{display:none}
+.red{color:#dc2626;font-weight:bold}.green{color:#0b7a43;font-weight:bold}.muted{color:#6b7280}
+input,select,textarea{width:100%;padding:11px;margin:6px 0;border:1px solid #ddd;border-radius:10px;box-sizing:border-box}
+button{cursor:pointer}button.a{background:#0b7a43;color:#fff;border:0;padding:10px 14px;border-radius:9px;text-decoration:none;display:inline-block}
+button.r{background:#dc2626;color:#fff;border:0;padding:10px 14px;border-radius:9px}
+button.g{background:#e5e7eb;border:0;padding:10px 14px;border-radius:9px;text-decoration:none;color:#111;display:inline-block}
+button.on{background:#0b7a43;color:#fff}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.crow{display:grid;grid-template-columns:2fr 1fr 1fr 1fr 1fr;gap:10px;padding:12px 10px;border-bottom:1px solid #eee;align-items:center}
+.head{background:#f3f4f6;font-weight:bold;border-radius:10px}
+.stock{background:#0b7a43;color:#fff;text-align:center;padding:7px;border-radius:8px;font-weight:bold}
+.out{background:#dc2626;color:#fff;text-align:center;padding:7px;border-radius:8px;font-weight:bold}
+.queuebar{background:#fff;border:1px solid #e5e7eb;padding:12px 16px;border-radius:14px;margin-bottom:14px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
+.badge{background:#dc2626;color:#fff;padding:4px 10px;border-radius:20px;font-weight:bold;float:right}
+.bar{height:14px;background:#0b7a43;border-radius:7px}
+@media(max-width:800px){.wrap{flex-direction:column}.side{width:100%;position:static}.grid2,.grid4{grid-template-columns:1fr 1fr}.crow{grid-template-columns:1fr 1fr}}
+</style></head><body>
+<header><b>Demo Supermarket - Dashboard</b><b>Owner | Delivery ON</b></header>
+<div class="wrap">
+<aside class="side">
+<button class="on" onclick="show('dash',this)">Dashboard <span id="sideWait" class="badge">4</span></button>
+<button onclick="show('orders',this)">Orders</button>
+<button onclick="show('complaints',this)">Complaints <b class="red" id="compDot">●1</b></button>
+<button onclick="show('offers',this)">Offers</button>
+<button onclick="show('catalog',this)">Catalog <span id="sideCat">60</span></button>
+<button onclick="show('stats',this)">Stats</button>
+<button onclick="show('settings',this)">Settings</button>
+</aside>
+<main>
 
-  <main class="main">
-    <section id="pageOrders">
-      <div class="top">
-        <h1>Orders</h1>
-        <button class="btn" onclick="simulateOrder()">+ Simulate New Order</button>
-      </div>
-      <div id="ordersList" class="grid"></div>
-    </section>
+<section id="dash">
+<div class="queuebar"><div><b>Orders waiting:</b> <span class="red"><span id="topWait">4</span> orders</span> <span class="muted">| Oldest waiting 04:10</span></div>
+<div class="row">
+<!-- SIMULATE START: remove this button later -->
+<button class="a" onclick="simulateOrder()">+ Simulate New Order</button>
+<!-- SIMULATE END -->
+<button class="g" id="queueBtn" onclick="toggleQueue()">View all waiting ↓</button></div></div>
+<h2 class="muted">PRIORITY - Action needed now</h2>
+<div id="waitingList"></div>
+<div id="queueMore" class="card hide" style="text-align:center"><b><span id="moreCount"></span> more orders waiting</b><p class="muted">When you press Received, the next order moves up.</p></div>
+<div id="dashComplaint"></div>
+<h2>Preparing / Dispatched</h2><div id="dashOrders"></div>
+</section>
 
-    <section id="pageComplaints" class="hidden">
-      <h1>Complaints</h1>
-      <p><b>Average time to resolve:</b> <span id="avgResolve">-</span></p>
-      <h2>Open</h2>
-      <div id="openComplaints" class="grid"></div>
-      <h2>Resolved</h2>
-      <div id="resolvedComplaints" class="grid"></div>
-    </section>
+<section id="orders" class="hide"><h2>Orders</h2>
+<div class="row" id="filters">
+<button class="g on" onclick="setFilter('All',this)">All</button>
+<button class="g" onclick="setFilter('Waiting',this)">Waiting</button>
+<button class="g" onclick="setFilter('Preparing',this)">Preparing</button>
+<button class="g" onclick="setFilter('Dispatched',this)">Dispatched</button>
+<button class="g" onclick="setFilter('Delivered',this)">Delivered</button>
+</div><br><div id="ordersList"></div></section>
 
-    <section id="pageStats" class="hidden">
-      <h1>Stats</h1>
-      <div class="card">
-        <h2>This Month</h2>
-        <p>Orders: <b id="statOrders"></b></p>
-        <p>Delivered: <b id="statDelivered"></b></p>
-        <p>Complaints: <b id="statComplaints"></b></p>
-        <p>Avg resolve: <b id="statAvg"></b></p>
-      </div>
-    </section>
-  </main>
-</div>
+<section id="openorder" class="hide">
+<div style="background:#0b7a43;color:#fff;padding:14px;border-radius:12px;display:flex;justify-content:space-between"><b>Open Order #1044 - Ahmad</b><b>Waiting 01:20</b></div><br>
+<div class="grid2">
+<div class="card"><b>Customer: Ahmad</b><p class="muted">Ras El Nabaa | Delivery $2 | AI chat 3m 20s</p>
+<div style="background:#fef2f2;border:1px solid #fecaca;padding:12px;border-radius:10px"><b class="red">CASH - PAYING $50<br>CHANGE: $<span id="changeAmt">34.40</span></b></div>
+<p>2x Pepsi 2.25L <b style="float:right">$3.60</b><br>1x Arabic Bread Large <b style="float:right">$0.80</b><br>1kg Tomatoes <b style="float:right">$1.20</b><br>1x Halloumi 250g <b style="float:right">$3.50</b><br>1x Eggs 30 <b style="float:right">$4.50</b><br><span id="addedLine"></span></p>
+<p style="color:#d97706"><b>Note: No bag, cold Pepsi</b></p><h2>TOTAL $<span id="orderTotal">15.60</span></h2>
+<div class="row"><button class="a" onclick="receiveOrder(1044)">Received</button><button class="r" onclick="rejectOrder(1044)">Reject Order</button></div></div>
+<div class="card"><b>Edit Order</b><textarea id="editTxt">Add 2 bread to the order</textarea>
+<button class="a" onclick="document.getElementById('aiEdit').classList.remove('hide')">Check Edit with AI</button>
+<div id="aiEdit" class="hide"><br><b>AI understood:</b><div class="card" style="background:#f9fafb">
+<b class="green">+ Added 2x Arabic Bread +$1.60</b><p>Old total: <s>$15.60</s></p><h2>NEW TOTAL: <span class="red">$17.20</span></h2>
+<p class="red"><b>Difference: +$1.60</b></p><b>New change from $50: $32.80</b></div>
+<p class="muted">AI will tell Ahmad the new total and wait for approval.</p>
+<div class="row"><button class="a" id="confirmEdit" onclick="applyEdit()">Confirm and Send</button>
+<button class="g" onclick="document.getElementById('aiEdit').classList.add('hide')">Fix Edit</button></div></div></div>
+</div></section>
+
+<section id="complaints" class="hide">
+<h2>Complaints</h2>
+<div class="card"><b>Open now: <span id="compOpenCount"></span></b> &nbsp;|&nbsp;
+<b>This month: <span id="compMonthCount"></span></b> &nbsp;|&nbsp;
+<b>Average time to resolve: <span id="compAvg"></span></b></div>
+<h3 class="red">Open</h3><div id="compOpen"></div>
+<h3 class="green">Resolved</h3><div id="compResolved"></div>
+</section>
+
+<section id="offers" class="hide">
+<div style="background:#0b7a43;color:#fff;padding:14px;border-radius:12px;display:flex;justify-content:space-between"><b>Offers</b>
+<button class="g" onclick="document.getElementById('newOffer').classList.toggle('hide')">+ Add Offer</button></div><br>
+<div id="newOffer" class="card hide"><textarea id="offerText" placeholder="Write the offer"></textarea>
+<input id="offerImg" placeholder="Image link (optional)"><button class="a" onclick="addOffer()">Add Offer</button></div>
+<div class="card"><div class="crow head"><span>Offer</span><span>Status</span><span>Time</span><span>Image</span><span></span></div><div id="offerRows"></div></div>
+<div class="card hide" id="offerDetail"></div></section>
+
+<section id="catalog" class="hide">
+<div style="background:#0b7a43;color:#fff;padding:14px;border-radius:12px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px">
+<b>Catalog - <span id="catCount">60</span> items</b><div class="row">
+<button class="g" onclick="document.getElementById('addBox').classList.toggle('hide')">+ Add Item</button>
+<button class="g" onclick="document.getElementById('impBox').classList.toggle('hide')">Import Excel</button>
+<button class="g" id="syncBtn" onclick="toggleSync()">Sync POS: Off</button></div></div><br>
+<div id="addBox" class="card hide"><select id="nCat"><option>Drinks</option><option>Dairy</option><option>Kilo</option><option>Grocery</option><option>Household</option><option>Meat</option></select>
+<input id="nName" placeholder="Item name"><input id="nPrice" placeholder="Price $">
+<select id="nStock"><option>In Stock</option><option>Out of Stock</option></select>
+<button class="a" onclick="addItem()">Save Item</button></div>
+<div id="impBox" class="card hide"><b>Import preview:</b><p>12 new items<br>5 prices changed<br>3 items missing</p>
+<div class="row"><button class="a" onclick="confirmImport()">Confirm Import</button><button class="g" onclick="document.getElementById('impBox').classList.add('hide')">Cancel</button></div>
+<p class="green" id="importMsg"></p></div>
+<div class="card"><input placeholder="Search..." oninput="catRender(this.value)"><div id="catList"></div></div>
+</section>
+
+<section id="stats" class="hide">
+<div style="background:#0b7a43;color:#fff;padding:14px;border-radius:12px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px">
+<b id="statsTitle">Stats - Today</b><div class="row">
+<button class="g on" onclick="setStats('today',this)">Today</button>
+<button class="g" onclick="setStats('week',this)">This Week</button>
+<button class="g" onclick="setStats('month',this)">This Month</button></div></div><br>
+<div class="grid4">
+<div class="card"><span class="muted">Orders</span><h1 id="stOrders">47</h1></div>
+<div class="card"><span class="muted">Revenue</span><h1 id="stRevenue">$612</h1></div>
+<div class="card"><span class="muted">Avg Order</span><h1 id="stAvg">$13.00</h1></div>
+<div class="card"><span class="muted">Complaints</span><h1 id="stComp">2</h1><span class="muted" id="stCompAvg"></span></div></div>
+<div class="card"><b>Top items</b><p>Pepsi 2.25L</p><div class="bar" style="width:80%"></div><p>Halloumi 250g</p><div class="bar" style="width:65%"></div><p>Tomatoes</p><div class="bar" style="width:55%"></div></div>
+<div class="card"><b>AI vs Human</b><p class="green" id="stAI">AI completed alone: 41 orders (87%)</p><p id="stHuman">Human stepped in: 6 orders (13%)</p></div>
+</section>
+
+<section id="settings" class="hide">
+<div style="background:#0b7a43;color:#fff;padding:14px;border-radius:12px"><b>Settings - Demo Supermarket</b></div><br>
+<div class="card"><h2>Shop</h2><p>Hours: 8am - 10pm<br>Delivery fee: $1.50, free over $30<br>Minimum order: $10</p></div>
+<div class="card"><h2>Language</h2><label><input type="radio" name="lang" checked style="width:auto"> English + العربية (default)</label><br>
+<label><input type="radio" name="lang" style="width:auto"> العربية</label><br>
+<label><input type="radio" name="lang" style="width:auto"> English only</label></div>
+<div class="card"><h2>AI Rules</h2><p>Confirmation over $50: ON<br>Out of stock alternatives: 3-4 options<br>Complaint: straight to human<br>Non-Lebanese numbers: Blocked<br>Edit / Cancel before dispatch: Staff approval<br>Offers: Only if customer asks or item has an offer</p></div>
+<div class="card"><h2>Team</h2><p>Dashboard users: 1<br>Who can create / pause offers? Owner only</p>
+<button class="a" onclick="document.getElementById('saveMsg').textContent='Settings saved'">Save Settings</button>
+<p class="green" id="saveMsg"></p></div>
+</section>
+</main></div>
 
 <script>
-let orders = [
-  {id:1,customer:"Ahmad",phone:"03 111 111",items:["1x Burger","1x Pepsi"],total:12,status:"Waiting",createdAt:Date.now()-5*60000},
-  {id:2,customer:"Sara",phone:"70 222 222",items:["2x Pizza"],total:24,status:"Preparing",createdAt:Date.now()-15*60000}
-];
+let showAll=false,filter="All",editApplied=false,statsPeriod="today";
+let orders=[
+{id:1044,c:"Ahmad",a:"Ras El Nabaa",t:15.60,w:"04:10",chat:"3m 20s",note:"2x Pepsi, Bread, Tomatoes",s:"Waiting"},
+{id:1045,c:"Sara",a:"Msaytbeh",t:8.00,w:"02:30",chat:"2m 05s",note:"Below minimum $10 - needs approval",s:"Waiting"},
+{id:1046,c:"Lina",a:"Noueiry",t:22.00,w:"01:15",chat:"1m 40s",note:"Halloumi, Pepsi, Eggs",s:"Waiting"},
+{id:1047,c:"Omar",a:"Tayoune",t:11.50,w:"00:45",chat:"1m 10s",note:"Milk, Bread, Chips",s:"Waiting"},
+{id:1043,c:"Karim",a:"Pickup",t:22.00,w:"",chat:"4m 10s",note:"",s:"Preparing"},
+{id:1041,c:"Maya",a:"Tayoune",t:18.30,w:"",chat:"2m 50s",note:"",s:"Dispatched"},
+{id:1040,c:"Lina",a:"Noueiry",t:31.00,w:"",chat:"5m 00s",note:"",s:"Preparing"}];
+let now=Date.now();
+let complaints=[
+{id:1,c:"Jad",order:1042,phone:"+9613000000",text:"Pepsi warm / late delivery",note:"Best time to call: After 7 PM",created:now-12*60000,resolved:null},
+{id:2,c:"Maya",order:1038,phone:"+9613000000",text:"Missing bread from order",note:"",created:now-2*86400000,resolved:now-2*86400000+18*60000},
+{id:3,c:"Karim",order:1031,phone:"+9613000000",text:"Wrong cheese sent",note:"",created:now-5*86400000,resolved:now-5*86400000+35*60000}];
+let offers=[
+{t:"2 Pepsi 2.25L for the price of 1",s:"ACTIVE",w:"Until owner stops it",img:"Yes"},
+{t:"Halloumi + Labne + Akkawi bundle $5.50",s:"ACTIVE",w:"22 Dec - 25 Dec",img:"Yes"},
+{t:"Buy 3 Lay's, pay for 2",s:"PAUSED",w:"Paused now",img:"No"},
+{t:"1L Juice + Chips $2",s:"EXPIRED",w:"Ended",img:"Yes"}];
+let cats=[["Pepsi 2.25L","Drinks","$1.80","In Stock"],["Halloumi 250g","Dairy","$3.50","In Stock"],["Tomatoes","Kilo","$1.20 / kg","In Stock"],["Chicken Breast","Kilo","$5.50 / kg","Out of Stock"],["Labne 500g","Dairy","$3.60","In Stock"],["Akkawi Cheese","Dairy","$5.40","In Stock"],["Milk 1L","Dairy","$2.00","In Stock"],["Bread","Grocery","$1.00","In Stock"],["Pepsi 1L","Drinks","$1.35","In Stock"],["Pepsi 330ml","Drinks","$0.85","In Stock"],["Chips","Grocery","$1.25","In Stock"],["Eggs 30","Dairy","$5.80","In Stock"],["Yogurt","Dairy","$1.70","In Stock"],["Butter","Dairy","$4.40","In Stock"],["Cheese Slices","Dairy","$4.60","In Stock"],["Olive Oil","Grocery","$11.00","In Stock"],["Pasta 500g","Grocery","$1.85","In Stock"],["Rice 1kg","Grocery","$2.50","In Stock"],["Sugar 1kg","Grocery","$1.65","In Stock"],["Coffee 200g","Grocery","$7.20","In Stock"],["Tea 100g","Grocery","$2.10","In Stock"],["Juice Orange 1L","Drinks","$2.35","In Stock"],["Water 6x1.5L","Drinks","$1.50","In Stock"],["Chocolate","Grocery","$1.65","In Stock"],["Biscuits","Grocery","$1.05","In Stock"],["Honey","Grocery","$8.10","In Stock"],["Jam","Grocery","$2.90","In Stock"],["Cornflakes","Grocery","$3.50","In Stock"],["Tomato Sauce","Grocery","$1.40","In Stock"],["Tuna","Grocery","$2.65","In Stock"],["Beans","Grocery","$1.95","In Stock"],["Chickpeas","Grocery","$1.75","In Stock"],["Lentils","Grocery","$1.50","In Stock"],["Flour 1kg","Grocery","$1.30","In Stock"],["Salt","Grocery","$0.60","In Stock"],["Shampoo","Household","$4.30","In Stock"],["Soap","Household","$1.05","In Stock"],["Toothpaste","Household","$2.35","In Stock"],["Tissues","Household","$1.65","In Stock"],["Detergent","Household","$4.70","In Stock"],["Sponge","Household","$0.50","In Stock"],["Aluminum Foil","Household","$1.85","In Stock"],["Minced Meat 1kg","Meat","$12.90","In Stock"],["Hotdog","Meat","$3.80","In Stock"],["Frozen Peas","Grocery","$2.20","In Stock"],["Frozen Fries","Grocery","$2.70","In Stock"],["Ice Cream 1L","Dairy","$5.40","In Stock"],["Orange 1kg","Kilo","$2.20 / kg","In Stock"],["Banana 1kg","Kilo","$1.85 / kg","In Stock"],["Apple 1kg","Kilo","$3.25 / kg","In Stock"],["Cucumber 1kg","Kilo","$1.40 / kg","In Stock"],["Tomato 1kg","Kilo","$1.30 / kg","In Stock"],["Potato 1kg","Kilo","$1.10 / kg","In Stock"],["Onion 1kg","Kilo","$0.95 / kg","In Stock"],["Carrot 1kg","Kilo","$1.20 / kg","In Stock"],["Lettuce","Kilo","$0.85","In Stock"],["Mint","Kilo","$0.50","In Stock"],["Parsley","Kilo","$0.40","In Stock"],["Basil","Kilo","$0.60","In Stock"],["Dates 500g","Grocery","$4.30","In Stock"]];
+let stats={today:["Today",47,"$612","$13.00","AI completed alone: 41 orders (87%)","Human stepped in: 6 orders (13%)"],
+week:["This Week",298,"$3,940","$13.22","AI completed alone: 261 orders (88%)","Human stepped in: 37 orders (12%)"],
+month:["This Month",1215,"$16,480","$13.56","AI completed alone: 1,070 orders (88%)","Human stepped in: 145 orders (12%)"]};
 
-let complaints = [
-  {id:1,customer:"Maya",text:"Order was late",status:"Resolved",createdAt:Date.now()-60*60000,resolvedAt:Date.now()-50*60000},
-  {id:2,customer:"Karim",text:"Wrong item",status:"Resolved",createdAt:Date.now()-50*60000,resolvedAt:Date.now()-42*60000},
-  {id:3,customer:"Jad",text:"Food was cold",status:"Open",createdAt:Date.now()-12*60000,resolvedAt:null}
-];
+function show(id,b){document.querySelectorAll("main section").forEach(s=>s.classList.add("hide"));
+document.getElementById(id).classList.remove("hide");
+if(b&&b.parentElement.classList.contains("side")){document.querySelectorAll(".side button").forEach(x=>x.classList.remove("on"));b.classList.add("on")}render()}
+function toggleQueue(){showAll=!showAll;render()}
+function setFilter(f,b){filter=f;document.querySelectorAll("#filters button").forEach(x=>x.classList.remove("on"));b.classList.add("on");render()}
+function receiveOrder(id){let o=orders.find(x=>x.id===id);if(o)o.s="Preparing";show("dash",document.querySelectorAll(".side button")[0])}
+function rejectOrder(id){orders=orders.filter(x=>x.id!==id);show("dash",document.querySelectorAll(".side button")[0])}
+function nextStatus(id){let o=orders.find(x=>x.id===id);o.s=o.s==="Preparing"?"Dispatched":"Delivered";render()}
 
-const nextStatus = {Waiting:"Received",Received:"Preparing",Preparing:"Dispatched",Dispatched:"Delivered"};
-
-function showPage(page){
-  ["Orders","Complaints","Stats"].forEach(p=>{
-    document.getElementById("page"+p).classList.toggle("hidden",p.toLowerCase()!==page);
-    document.getElementById("nav"+p).classList.toggle("active",p.toLowerCase()===page);
-  });
-  render();
-}
-
+/* SIMULATE START: remove this function later */
+let simIndex=0;
 function simulateOrder(){
-  orders.unshift({
-    id:Date.now(),
-    customer:"Sample Customer",
-    phone:"03 000 000",
-    items:["2x Burger","1x Fries","1x Pepsi"],
-    total:18,
-    status:"Waiting",
-    createdAt:Date.now()
-  });
+  let samples=[
+    {c:"Sample Customer",a:"Ras El Nabaa",t:13.60,note:"2x Pepsi 2.25L, 1x Halloumi 250g, 1x Bread"},
+    {c:"Nour",a:"Msaytbeh",t:16.40,note:"1x Eggs 30, 1x Milk 1L, 1x Labne 500g, 2x Bread"},
+    {c:"Elie",a:"Tayoune",t:12.85,note:"1x Coffee 200g, 1x Sugar 1kg, 1x Chips"}
+  ];
+  let sample=samples[simIndex%samples.length]; simIndex++;
+  let newId=Math.max(...orders.map(o=>o.id))+1;
+  orders.unshift({id:newId,c:sample.c,a:sample.a,t:sample.t,w:"00:00",chat:"0m 45s",note:sample.note,s:"Waiting"});
+  showAll=true;
   render();
 }
+/* SIMULATE END */
 
-function moveOrder(id){
-  const order = orders.find(o=>o.id===id);
-  if(nextStatus[order.status]) order.status = nextStatus[order.status];
-  render();
+function applyEdit(){if(editApplied)return;editApplied=true;
+document.getElementById("addedLine").innerHTML='2x Arabic Bread <b style="float:right">$1.60</b><br>';
+document.getElementById("orderTotal").textContent="17.20";document.getElementById("changeAmt").textContent="32.80";
+let o=orders.find(x=>x.id===1044);if(o)o.t=17.20;
+document.getElementById("confirmEdit").textContent="Sent to Customer"}
+
+function fmtTime(t){return new Date(t).toLocaleString([], {day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"})}
+function mins(a,b){return Math.max(1,Math.round((b-a)/60000))}
+function avgResolve(list){let r=list.filter(c=>c.resolved);if(!r.length)return "-";
+return Math.round(r.reduce((s,c)=>s+mins(c.created,c.resolved),0)/r.length)+" min"}
+function resolveComplaint(id){let c=complaints.find(x=>x.id===id);c.resolved=Date.now();render()}
+function reopenComplaint(id){let c=complaints.find(x=>x.id===id);c.resolved=null;render()}
+function complaintCard(c){let open=!c.resolved;
+return `<div class="card ${open?"urgent":"done"}">
+<b class="${open?"red":"green"}">${open?"OPEN":"RESOLVED"} - ${c.text}</b>
+<p><b>Customer:</b> ${c.c} &nbsp; <b>Order:</b> #${c.order}<br>
+<b>Received:</b> ${fmtTime(c.created)}<br>
+${open?`<b>Waiting:</b> ${mins(c.created,Date.now())} min`:`<b>Resolved:</b> ${fmtTime(c.resolved)}<br><b>Took:</b> ${mins(c.created,c.resolved)} min to resolve`}
+${c.note?`<br><span class="muted">${c.note}</span>`:""}</p>
+<div class="row"><a class="a" href="tel:${c.phone}">Call Customer</a>
+${open?`<button class="g" onclick="resolveComplaint(${c.id})">Mark Resolved</button>`
+:`<button class="g" onclick="reopenComplaint(${c.id})">Reopen</button>`}</div></div>`}
+function renderComplaints(){
+let open=complaints.filter(c=>!c.resolved),done=complaints.filter(c=>c.resolved);
+document.getElementById("compDot").textContent=open.length?"●"+open.length:"";
+document.getElementById("compOpenCount").textContent=open.length;
+document.getElementById("compMonthCount").textContent=complaints.length;
+document.getElementById("compAvg").textContent=avgResolve(complaints);
+document.getElementById("compOpen").innerHTML=open.length?open.map(complaintCard).join(""):'<div class="card">No open complaints.</div>';
+document.getElementById("compResolved").innerHTML=done.length?done.map(complaintCard).join(""):'<div class="card">No resolved complaints yet.</div>';
+document.getElementById("dashComplaint").innerHTML=open.length?
+`<div class="card urgent"><b class="red">COMPLAINT - ${open[0].c} | Order #${open[0].order} | Waiting ${mins(open[0].created,Date.now())}m</b>
+<p class="muted">${open[0].text}</p><div class="row" style="justify-content:flex-end">
+<button class="r" onclick="show('complaints',document.querySelectorAll('.side button')[2])">Open Complaint</button></div></div>`:"";
+let days={today:1,week:7,month:31}[statsPeriod];
+let inPeriod=complaints.filter(c=>c.created>=Date.now()-days*86400000);
+document.getElementById("stComp").textContent=inPeriod.length;
+document.getElementById("stCompAvg").textContent="Avg resolve: "+avgResolve(inPeriod);
 }
 
-function resolveComplaint(id){
-  const c = complaints.find(x=>x.id===id);
-  c.status="Resolved";
-  c.resolvedAt=Date.now();
-  render();
-}
-
-function reopenComplaint(id){
-  const c = complaints.find(x=>x.id===id);
-  c.status="Open";
-  c.resolvedAt=null;
-  render();
-}
-
-function avgResolveText(){
-  const done = complaints.filter(c=>c.status==="Resolved" && c.resolvedAt);
-  if(!done.length) return "-";
-  const avg = done.reduce((sum,c)=>sum+(c.resolvedAt-c.createdAt)/60000,0)/done.length;
-  return Math.round(avg)+" min";
-}
-
-function render(){
-  document.getElementById("ordersList").innerHTML = orders.map(o=>`
-    <div class="card">
-      <h3>${o.customer}</h3>
-      <p class="muted">${o.phone}</p>
-      <p>${o.items.join("<br>")}</p>
-      <p><b>Total: $${o.total}</b></p>
-      <span class="status">${o.status}</span>
-      <div class="actions">
-        ${nextStatus[o.status] ? `<button onclick="moveOrder(${o.id})">Mark ${nextStatus[o.status]}</button>` : `<b>Done</b>`}
-      </div>
-    </div>`).join("");
-
-  const open = complaints.filter(c=>c.status==="Open");
-  const resolved = complaints.filter(c=>c.status==="Resolved");
-
-  document.getElementById("complaintDot").innerHTML =
-    open.length ? `<span class="dot">●${open.length}</span>` : "";
-
-  document.getElementById("openComplaints").innerHTML = open.map(c=>`
-    <div class="card"><h3>${c.customer}</h3><p>${c.text}</p>
-    <div class="actions"><button onclick="resolveComplaint(${c.id})">Mark Resolved</button></div></div>`).join("") || "<p>No open complaints</p>";
-
-  document.getElementById("resolvedComplaints").innerHTML = resolved.map(c=>`
-    <div class="card"><h3>${c.customer}</h3><p>${c.text}</p>
-    <p>Took: ${Math.round((c.resolvedAt-c.createdAt)/60000)} min to resolve</p>
-    <div class="actions"><button onclick="reopenComplaint(${c.id})">Reopen</button></div></div>`).join("") || "<p>No resolved complaints</p>";
-
-  document.getElementById("avgResolve").textContent = avgResolveText();
-  document.getElementById("statOrders").textContent = orders.length;
-  document.getElementById("statDelivered").textContent = orders.filter(o=>o.status==="Delivered").length;
-  document.getElementById("statComplaints").textContent = complaints.length;
-  document.getElementById("statAvg").textContent = avgResolveText();
-}
-
+function toggleOffer(i){offers[i].s=offers[i].s==="ACTIVE"?"PAUSED":"ACTIVE";render();openOffer(i)}
+function deleteOffer(i){offers.splice(i,1);document.getElementById("offerDetail").classList.add("hide");render()}
+function openOffer(i){let o=offers[i],d=document.getElementById("offerDetail");d.classList.remove("hide");
+d.innerHTML=`<b>${o.t}</b><p class="muted">Status: ${o.s} | ${o.w}</p><div class="row">
+${o.s!=="EXPIRED"?`<button class="g" onclick="toggleOffer(${i})">${o.s==="ACTIVE"?"Pause":"Activate"}</button>`:""}
+<button class="r" onclick="deleteOffer(${i})">Delete</button></div>`}
+function addOffer(){let t=document.getElementById("offerText").value.trim();if(!t)return;
+offers.unshift({t:t,s:"ACTIVE",w:"Until owner stops it",img:document.getElementById("offerImg").value?"Yes":"No"});
+document.getElementById("offerText").value="";render()}
+function catRender(q){q=(q||"").toLowerCase();let f=cats.filter(x=>x[0].toLowerCase().includes(q));
+document.getElementById("catCount").textContent=cats.length;document.getElementById("sideCat").textContent=cats.length;
+document.getElementById("catList").innerHTML=`<div class="crow head"><span>Item</span><span>Category</span><span>Price</span><span>Stock</span><span></span></div>`+
+f.map(x=>`<div class="crow"><b>${x[0]}</b><span>${x[1]}</span><b>${x[2]}</b><span class="${x[3]==="In Stock"?"stock":"out"}">${x[3]}</span><button class="g" onclick="editPrice(${cats.indexOf(x)})">Edit Price</button></div>`).join("")}
+function editPrice(i){let n=prompt("New price for "+cats[i][0],cats[i][2]);if(n)cats[i][2]=n;catRender("")}
+function addItem(){let n=document.getElementById("nName").value.trim(),p=document.getElementById("nPrice").value.trim();if(!n||!p)return;
+cats.unshift([n,document.getElementById("nCat").value,"$"+p,document.getElementById("nStock").value]);
+document.getElementById("nName").value="";document.getElementById("nPrice").value="";catRender("")}
+function toggleSync(){let b=document.getElementById("syncBtn");b.textContent=b.textContent.includes("Off")?"Sync POS: On":"Sync POS: Off"}
+function confirmImport(){document.getElementById("importMsg").textContent="Import confirmed"}
+function setStats(k,b){statsPeriod=k;let s=stats[k];b.parentElement.querySelectorAll("button").forEach(x=>x.classList.remove("on"));b.classList.add("on");
+document.getElementById("statsTitle").textContent="Stats - "+s[0];document.getElementById("stOrders").textContent=s[1];
+document.getElementById("stRevenue").textContent=s[2];document.getElementById("stAvg").textContent=s[3];
+document.getElementById("stAI").textContent=s[4];document.getElementById("stHuman").textContent=s[5];renderComplaints()}
+function orderCard(o){return `<div class="card ${o.s==="Waiting"?"priority":""}"><div class="row" style="justify-content:space-between">
+<b>#${o.id} - ${o.c} ${o.w?`<span class="red">${o.w}</span>`:""}</b><span class="muted">${o.s} | AI chat ${o.chat}</span></div>
+<p class="muted">${o.a} | Total $${o.t.toFixed(2)}<br>${o.note}</p><div class="row">
+${o.id===1044?`<button class="a" onclick="show('openorder',document.querySelectorAll('.side button')[0])">Open Order</button>`:""}
+${o.s==="Waiting"?`<button class="a" onclick="receiveOrder(${o.id})">Received</button><button class="r" onclick="rejectOrder(${o.id})">Reject</button>`:""}
+${o.s==="Preparing"||o.s==="Dispatched"?`<button class="g" onclick="nextStatus(${o.id})">${o.s==="Preparing"?"Dispatched":"Delivered"}</button>`:""}
+</div></div>`}
+function render(){let waiting=orders.filter(o=>o.s==="Waiting");
+document.getElementById("sideWait").textContent=waiting.length;
+document.getElementById("topWait").textContent=waiting.length;
+let list=showAll?waiting:waiting.slice(0,2);
+document.getElementById("waitingList").innerHTML=list.length?list.map(orderCard).join(""):'<div class="card">No orders waiting.</div>';
+document.getElementById("queueMore").classList.toggle("hide",!(waiting.length>2&&!showAll));
+document.getElementById("moreCount").textContent=Math.max(waiting.length-2,0);
+document.getElementById("queueBtn").textContent=showAll?"Show less ↑":"View all waiting ↓";
+document.getElementById("dashOrders").innerHTML=orders.filter(o=>o.s==="Preparing"||o.s==="Dispatched").map(orderCard).join("");
+let f=filter==="All"?orders:orders.filter(o=>o.s===filter);
+document.getElementById("ordersList").innerHTML=f.length?f.map(orderCard).join(""):'<div class="card">No orders found.</div>';
+document.getElementById("offerRows").innerHTML=offers.map((o,i)=>`<div class="crow" style="cursor:pointer" onclick="openOffer(${i})"><b>${o.t}</b><span><b>${o.s}</b></span><span>${o.w}</span><span>${o.img}</span><b>></b></div>`).join("");
+catRender("");renderComplaints()}
 render();
-</script>
-</body>
-</html>
+</script></body></html>
