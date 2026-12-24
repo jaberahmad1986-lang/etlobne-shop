@@ -7,11 +7,17 @@ body{font-family:Arial;background:#f4f5f7;margin:0;color:#1f2937}
 header{background:#0b7a43;color:#fff;padding:12px 20px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;align-items:center}
 header .ar{color:#fff}
 .brandBig{font-size:28px;font-weight:900;line-height:1}
+.brandBig .arBig{font-size:28px;font-weight:900}
 .brandSmall{font-size:14px;opacity:.95}
 .wrap{display:flex;gap:16px;padding:16px;max-width:1400px;margin:auto;align-items:flex-start}
-.side{background:#fff;border:1px solid #e5e7eb;border-radius:14px;padding:12px;width:210px;position:sticky;top:16px}
-.side button{display:block;width:100%;text-align:left;border:0;background:#fff;padding:12px;border-radius:10px;cursor:pointer;font-size:16px}
-.side button.on{background:#e6f4ec;color:#0b7a43;font-weight:bold}
+.side{background:#fff;border:1px solid #e5e7eb;border-radius:14px;padding:12px;width:220px;position:sticky;top:16px}
+.sideTop{background:#0b7a43;color:#fff;border-radius:12px;padding:12px;margin-bottom:10px}
+.sideTop b{font-size:16px}.sideTop .ar{color:#fff}
+.side button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:0;background:#fff;padding:12px;border-radius:10px;cursor:pointer;font-size:16px}
+.side button .ic{font-size:18px;width:24px;text-align:center}
+.side button.on{background:#e6f4ec;color:#0b7a43;font-weight:bold;box-shadow:inset 3px 0 0 #0b7a43}
+.side .div{height:1px;background:#e5e7eb;margin:8px 0}
+.side .hint{font-size:12px;color:#6b7280;padding:6px}
 main{flex:1;min-width:0}.card{background:#fff;border:1px solid #e5e7eb;padding:16px;border-radius:14px;margin-bottom:14px}
 .clickable{cursor:pointer}.clickable:hover{border-color:#0b7a43}
 .priority{border-left:5px solid #d97706}.urgent{border-left:5px solid #dc2626}.done{border-left:5px solid #0b7a43;opacity:.85}.hide{display:none}
@@ -22,11 +28,14 @@ input,select,textarea{width:100%;padding:11px;margin:6px 0;border:1px solid #ddd
 button{cursor:pointer}button.a{background:#0b7a43;color:#fff;border:0;padding:10px 14px;border-radius:9px;text-decoration:none;display:inline-block}
 button.r{background:#dc2626;color:#fff;border:0;padding:10px 14px;border-radius:9px}
 button.g{background:#e5e7eb;border:0;padding:10px 14px;border-radius:9px;text-decoration:none;color:#111;display:inline-block}
+button.sm{padding:7px 10px;font-size:13px}
 button.on{background:#0b7a43;color:#fff}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
 .prioGrid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;align-items:start}
 .prioCol{background:#f9fafb;border:1px solid #e5e7eb;border-radius:14px;padding:12px}
+.miniCard{background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:10px 12px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:10px;cursor:pointer}
+.miniCard.prep{border-left:5px solid #d97706}.miniCard.disp{border-left:5px solid #2563eb}
 .crow{display:grid;grid-template-columns:2fr 1fr 1fr 1fr 1fr;gap:10px;padding:12px 10px;border-bottom:1px solid #eee;align-items:center}
 .head{background:#f3f4f6;font-weight:bold;border-radius:10px}
 .stock{background:#0b7a43;color:#fff;text-align:center;padding:7px;border-radius:8px;font-weight:bold}
@@ -37,16 +46,19 @@ button.on{background:#0b7a43;color:#fff}
 @media(max-width:1000px){.prioGrid{grid-template-columns:1fr}}
 @media(max-width:800px){.wrap{flex-direction:column}.side{width:100%;position:static}.grid2,.grid4{grid-template-columns:1fr 1fr}.crow{grid-template-columns:1fr 1fr}}
 </style></head><body>
-<header><div><div class="brandBig" data-en="Etlobne" data-ar="اطلبني"></div><div class="brandSmall" data-en="Demo Supermarket - Dashboard" data-ar="سوبرماركت تجريبي - لوحة التحكم"></div></div><b><span data-en="Owner" data-ar="المالك"></span> | <span data-en="Delivery ON" data-ar="التوصيل يعمل"></span></b></header>
+<header><div><div class="brandBig" id="brandBig"></div><div class="brandSmall" data-en="Demo Supermarket - Dashboard" data-ar="سوبرماركت تجريبي - لوحة التحكم"></div></div><b><span data-en="Owner" data-ar="المالك"></span> | <span data-en="Delivery ON" data-ar="التوصيل يعمل"></span></b></header>
 <div class="wrap">
 <aside class="side">
-<button class="on" onclick="show('dash',this)"><span data-en="Dashboard" data-ar="لوحة التحكم"></span> <span id="sideWait" class="badge">4</span></button>
-<button onclick="show('orders',this)"><span data-en="Orders" data-ar="الطلبات"></span></button>
-<button onclick="show('complaints',this)"><span data-en="Complaints" data-ar="الشكاوى"></span> <b class="red" id="compDot">●1</b></button>
-<button onclick="show('offers',this)"><span data-en="Offers" data-ar="العروض"></span></button>
-<button onclick="show('catalog',this)"><span data-en="Catalog" data-ar="المنتجات"></span> <span id="sideCat">60</span></button>
-<button onclick="show('stats',this)"><span data-en="Stats" data-ar="الإحصائيات"></span></button>
-<button onclick="show('settings',this)"><span data-en="Settings" data-ar="الإعدادات"></span></button>
+<div class="sideTop"><b data-en="Demo Supermarket" data-ar="سوبرماركت تجريبي"></b><br><span data-en="Delivery ON • Open" data-ar="التوصيل يعمل • مفتوح"></span></div>
+<button class="on" onclick="show('dash',this)"><span class="ic">📊</span><span><span data-en="Dashboard" data-ar="لوحة التحكم"></span></span> <span id="sideWait" class="badge">4</span></button>
+<button onclick="show('orders',this)"><span class="ic">🧾</span><span data-en="Orders" data-ar="الطلبات"></span></button>
+<button onclick="show('complaints',this)"><span class="ic">⚠️</span><span data-en="Complaints" data-ar="الشكاوى"></span> <b class="red" id="compDot">●1</b></button>
+<button onclick="show('offers',this)"><span class="ic">🏷️</span><span data-en="Offers" data-ar="العروض"></span></button>
+<button onclick="show('catalog',this)"><span class="ic">🛒</span><span data-en="Catalog" data-ar="المنتجات"></span> <span id="sideCat">60</span></button>
+<button onclick="show('stats',this)"><span class="ic">📈</span><span data-en="Stats" data-ar="الإحصائيات"></span></button>
+<div class="div"></div>
+<button onclick="show('settings',this)"><span class="ic">⚙️</span><span data-en="Settings" data-ar="الإعدادات"></span></button>
+<div class="hint" data-en="Tip: start from Priority on top." data-ar="نصيحة: ابدأ من الأولوية في الأعلى."></div>
 </aside>
 <main>
 
@@ -142,7 +154,9 @@ button.on{background:#0b7a43;color:#fff}
 <script>
 let showAll=false,filter="All",editApplied=false,statsPeriod="today",currentOrderId=null,lang="both",syncOn=false;
 function t(en,ar){if(lang==="en")return en;if(lang==="ar")return ar;return en+'<br><span class="ar">'+ar+'</span>'}
+function line(en,ar){if(lang==="en")return en;if(lang==="ar")return ar;return en+'<br><span class="ar">'+ar+'</span>'}
 function applyStatic(){document.querySelectorAll("[data-en]").forEach(e=>{e.innerHTML=t(e.dataset.en,e.dataset.ar)});
+document.getElementById("brandBig").innerHTML=lang==="en"?"Etlobne":lang==="ar"?"اطلبني":'Etlobne <span class="arBig">اطلبني</span>';
 document.getElementById("offerText").placeholder=lang==="ar"?"اكتب العرض":"Write the offer";
 document.getElementById("offerImg").placeholder=lang==="ar"?"رابط الصورة (اختياري)":"Image link (optional)";
 document.getElementById("nName").placeholder=lang==="ar"?"اسم المنتج":"Item name";
@@ -225,10 +239,10 @@ function openOrder(id){
     <button class="a" onclick="document.getElementById('aiEdit').classList.remove('hide')">${t("Check Edit with AI","التحقق من التعديل بالذكاء الاصطناعي")}</button>
     <div id="aiEdit" class="hide"><br><b>${t("AI understood:","فهم الذكاء الاصطناعي:")}</b><div class="card" style="background:#f9fafb">
     <b class="green">+ ${t("Added 2x Arabic Bread +$2.00","تمت إضافة 2 خبز عربي +$2.00")}</b>
-    <p>${t("Old subtotal","المجموع الفرعي القديم")}: <s>$${oldSub.toFixed(2)}</s></p>
-    <h2>${t("NEW TOTAL","المجموع الجديد")}: <span class="red">$${(newSub+1.50).toFixed(2)}</span></h2>
-    <p class="red"><b>${t("Difference: +$2.00","الفرق: +$2.00")}</b></p>
-    <b>${t("New change from $50:","الباقي الجديد من $50:")} $${(50-(newSub+1.50)).toFixed(2)}</b></div>
+    <p>${line("Old subtotal: $"+oldSub.toFixed(2),"المجموع الفرعي القديم: $"+oldSub.toFixed(2))}</p>
+    <h2>${line("NEW TOTAL: $"+(newSub+1.50).toFixed(2),"المجموع الجديد: $"+(newSub+1.50).toFixed(2))}</h2>
+    <p class="red"><b>${line("Difference: +$2.00","الفرق: +$2.00")}</b></p>
+    <b>${line("New change from $50: $"+(50-(newSub+1.50)).toFixed(2),"الباقي الجديد من $50: $"+(50-(newSub+1.50)).toFixed(2))}</b></div>
     <p class="muted">${t("AI will tell Ahmad the new total and wait for approval.","سيخبر الذكاء الاصطناعي أحمد بالمجموع الجديد وينتظر الموافقة.")}</p>
     <div class="row"><button class="a" onclick="applyEdit()">${editApplied?t("Sent to Customer","تم الإرسال إلى الزبون"):t("Confirm and Send","تأكيد وإرسال")}</button>
     <button class="g" onclick="document.getElementById('aiEdit').classList.add('hide')">${t("Fix Edit","تصحيح التعديل")}</button></div></div></div>`;
@@ -239,14 +253,16 @@ function openOrder(id){
   <b>${t("Order","طلب")} #${o.id} - ${o.c}</b><b>${t(o.s,statusAr[o.s])}${o.w?" | "+t("Waiting","الانتظار")+" "+o.w:""}</b></div><br>
   <div class="grid2">
     <div class="card"><b>${t("Customer","الزبون")}: ${o.c}</b>
-    <p class="muted">${o.a==="Pickup"?t("Pickup","استلام من المتجر"):o.a} | ${t("AI chat","محادثة الذكاء الاصطناعي")} ${o.chat}</p>
-    ${belowMin(o)&&o.s==="Waiting"?`<div style="background:#fef2f2;border:1px solid #fecaca;padding:12px;border-radius:10px"><b class="red">${t("Below minimum $10 - needs approval","أقل من الحد الأدنى $10 - يحتاج إلى موافقة")}</b></div>`:""}
-    <p><b>${t("Items","المنتجات")}</b><br>${o.items.map(i=>`${i[1]}x ${itemName(i[0])} <b style="float:right">$${(i[1]*i[2]).toFixed(2)}</b>`).join("<br>")}</p>
-    ${o.id===1044?`<p style="color:#d97706"><b>${t("Note: No bag, cold Pepsi","ملاحظة: بدون كيس، بيبسي باردة")}</b></p>
-    <div style="background:#fef2f2;border:1px solid #fecaca;padding:12px;border-radius:10px"><b class="red">${t("CASH - PAYING $50","نقداً - يدفع $50")}<br>${t("CHANGE:","الباقي:")} $${(50-total(o)).toFixed(2)}</b></div>`:""}
-    <p>${t("Subtotal","المجموع الفرعي")}: <b>$${subtotal(o).toFixed(2)}</b><br>
-    ${t("Delivery","التوصيل")}: <b>${delivery(o)===0?t("FREE","مجاني"):"$"+delivery(o).toFixed(2)}</b></p>
-    <h2>${t("TOTAL","المجموع")} $${total(o).toFixed(2)}</h2>
+    <p class="muted">${o.a==="Pickup"?t("Pickup","استلام من المتجر"):o.a}</p>
+    <p class="muted">${line("AI chat: "+o.chat,"محادثة الذكاء الاصطناعي: "+o.chat)}</p>
+    ${belowMin(o)&&o.s==="Waiting"?`<div style="background:#fef2f2;border:1px solid #fecaca;padding:12px;border-radius:10px"><b class="red">${line("Below minimum $10 - needs approval","أقل من الحد الأدنى $10 - يحتاج إلى موافقة")}</b></div>`:""}
+    <p><b>${t("Items","المنتجات")}</b></p>
+    ${o.items.map(i=>`<div>${i[1]}x ${itemName(i[0])} <b style="float:right">$${(i[1]*i[2]).toFixed(2)}</b></div>`).join("")}
+    ${o.id===1044?`<p style="color:#d97706"><b>${line("Note: No bag, cold Pepsi","ملاحظة: بدون كيس، بيبسي باردة")}</b></p>
+    <div style="background:#fef2f2;border:1px solid #fecaca;padding:12px;border-radius:10px"><b class="red">${line("CASH - PAYING $50","نقداً - يدفع $50")}</b><br><b class="red">${line("CHANGE: $"+(50-total(o)).toFixed(2),"الباقي: $"+(50-total(o)).toFixed(2))}</b></div>`:""}
+    <p>${line("Subtotal: $"+subtotal(o).toFixed(2),"المجموع الفرعي: $"+subtotal(o).toFixed(2))}</p>
+    <p>${line("Delivery: "+(delivery(o)===0?"FREE":"$"+delivery(o).toFixed(2)),"التوصيل: "+(delivery(o)===0?"مجاني":"$"+delivery(o).toFixed(2)))}</p>
+    <h2>${line("TOTAL: $"+total(o).toFixed(2),"المجموع: $"+total(o).toFixed(2))}</h2>
     <div class="row">${action}<button class="g" onclick="show('orders',document.querySelectorAll('.side button')[1])">${t("Back to Orders","عودة إلى الطلبات")}</button></div></div>
     ${editBox}
   </div>`;
@@ -267,10 +283,11 @@ function reopenComplaint(id){let c=complaints.find(x=>x.id===id);c.resolved=null
 function complaintCard(c){let open=!c.resolved;
 return `<div class="card ${open?"urgent":"done"}">
 <b class="${open?"red":"green"}">${open?t("OPEN","مفتوحة"):t("RESOLVED","تم حلها")} - ${t(c.text,c.textAr)}</b>
-<p><b>${t("Customer","الزبون")}:</b> ${c.c} &nbsp; <b>${t("Order","الطلب")}:</b> #${c.order}<br>
-<b>${t("Received","تم الاستلام")}:</b> ${fmtTime(c.created)}<br>
-${open?`<b>${t("Waiting","الانتظار")}:</b> ${mins(c.created,Date.now())} ${t("min","دقيقة")}`:`<b>${t("Resolved","تم الحل")}:</b> ${fmtTime(c.resolved)}<br><b>${t("Took","استغرق")}:</b> ${mins(c.created,c.resolved)} ${t("min to resolve","دقيقة للحل")}`}
-${c.note?`<br><span class="muted">${t(c.note,c.noteAr)}</span>`:""}</p>
+<p><b>${t("Customer","الزبون")}:</b> ${c.c}</p>
+<p><b>${t("Order","الطلب")}:</b> #${c.order}</p>
+<p><b>${t("Received","تم الاستلام")}:</b> ${fmtTime(c.created)}</p>
+${open?`<p><b>${t("Waiting","الانتظار")}:</b> ${mins(c.created,Date.now())} ${t("min","دقيقة")}</p>`:`<p><b>${t("Resolved","تم الحل")}:</b> ${fmtTime(c.resolved)}</p><p><b>${t("Took","استغرق")}:</b> ${mins(c.created,c.resolved)} ${t("min to resolve","دقيقة للحل")}</p>`}
+${c.note?`<p class="muted">${t(c.note,c.noteAr)}</p>`:""}
 <div class="row"><a class="a" href="tel:${c.phone}">${t("Call Customer","اتصال بالزبون")}</a>
 ${open?`<button class="g" onclick="resolveComplaint(${c.id})">${t("Mark Resolved","تحديد كمحلولة")}</button>`
 :`<button class="g" onclick="reopenComplaint(${c.id})">${t("Reopen","إعادة فتح")}</button>`}</div></div>`}
@@ -282,7 +299,7 @@ document.getElementById("compMonthCount").textContent=complaints.length;
 document.getElementById("compAvg").innerHTML=avgResolve(complaints);
 document.getElementById("compOpen").innerHTML=open.length?open.map(complaintCard).join(""):'<div class="card">'+t("No open complaints.","لا توجد شكاوى مفتوحة.")+'</div>';
 document.getElementById("compResolved").innerHTML=done.length?done.map(complaintCard).join(""):'<div class="card">'+t("No resolved complaints yet.","لا توجد شكاوى محلولة بعد.")+'</div>';
-document.getElementById("dashComplaint").innerHTML=open.length?open.map(c=>`<div class="card urgent"><b class="red">${t("COMPLAINT","شكوى")} - ${c.c} | ${t("Order","طلب")} #${c.order}</b><p class="muted">${t(c.text,c.textAr)}</p><div class="row" style="justify-content:flex-end"><button class="r" onclick="show('complaints',document.querySelectorAll('.side button')[2])">${t("Open Complaint","فتح الشكوى")}</button></div></div>`).join(""):'<div class="card">'+t("No open complaints.","لا توجد شكاوى مفتوحة.")+'</div>';
+document.getElementById("dashComplaint").innerHTML=open.length?open.map(c=>`<div class="card urgent"><b class="red">${t("COMPLAINT","شكوى")} - ${c.c}</b><p>${line("Order #"+c.order,"طلب #"+c.order)}</p><p class="muted">${t(c.text,c.textAr)}</p><div class="row" style="justify-content:flex-end"><button class="r" onclick="show('complaints',document.querySelectorAll('.side button')[2])">${t("Open Complaint","فتح الشكوى")}</button></div></div>`).join(""):'<div class="card">'+t("No open complaints.","لا توجد شكاوى مفتوحة.")+'</div>';
 let days={today:1,week:7,month:31}[statsPeriod];
 let inPeriod=complaints.filter(c=>c.created>=Date.now()-days*86400000);
 document.getElementById("stComp").textContent=inPeriod.length;
@@ -293,7 +310,7 @@ function toggleOffer(i){offers[i].s=offers[i].s==="ACTIVE"?"PAUSED":"ACTIVE";ren
 function deleteOffer(i){offers.splice(i,1);document.getElementById("offerDetail").classList.add("hide");render()}
 function offerStatus(s){return t(s,{ACTIVE:"فعّال",PAUSED:"متوقف",EXPIRED:"منتهي"}[s])}
 function openOffer(i){let o=offers[i],d=document.getElementById("offerDetail");d.classList.remove("hide");
-d.innerHTML=`<b>${t(o.t,o.ar)}</b><p class="muted">${t("Status","الحالة")}: ${offerStatus(o.s)} | ${t(o.w,o.wAr)}</p><div class="row">
+d.innerHTML=`<b>${t(o.t,o.ar)}</b><p class="muted">${t("Status","الحالة")}: ${offerStatus(o.s)}</p><p class="muted">${t(o.w,o.wAr)}</p><div class="row">
 ${o.s!=="EXPIRED"?`<button class="g" onclick="toggleOffer(${i})">${o.s==="ACTIVE"?t("Pause","إيقاف"):t("Activate","تفعيل")}</button>`:""}
 <button class="r" onclick="deleteOffer(${i})">${t("Delete","حذف")}</button></div>`}
 function addOffer(){let txt=document.getElementById("offerText").value.trim();if(!txt)return;
@@ -320,14 +337,21 @@ document.getElementById("topItems").innerHTML=[["Pepsi 2.25L",80],["Halloumi 250
 function orderCard(o){let below=belowMin(o);
 let receiveLabel=below?t("Approve below minimum & Receive","الموافقة على أقل من الحد الأدنى والاستلام"):t("Received","تم الاستلام");
 return `<div class="card clickable ${o.s==="Waiting"?"priority":""}" onclick="openOrder(${o.id})">
-<div class="row" style="justify-content:space-between">
-<b>#${o.id} - ${o.c} ${o.w?`<span class="red">${o.w}</span>`:""}</b><span class="muted">${t(o.s,statusAr[o.s])} | ${t("AI chat","محادثة الذكاء الاصطناعي")} ${o.chat}</span></div>
-<p class="muted">${o.a==="Pickup"?t("Pickup","استلام من المتجر"):o.a} | ${t("Subtotal","المجموع الفرعي")} $${subtotal(o).toFixed(2)} + ${t("Delivery","التوصيل")} ${delivery(o)===0?t("FREE","مجاني"):"$"+delivery(o).toFixed(2)} = <b>${t("Total","المجموع")} $${total(o).toFixed(2)}</b><br>
-${o.items.map(i=>i[1]+"x "+itemName(i[0])).join(", ")}
-${below?`<br><span class="red">${t("Below minimum $10 - needs approval","أقل من الحد الأدنى $10 - يحتاج إلى موافقة")}</span>`:""}</p><div class="row">
+<div class="row" style="justify-content:space-between"><b>#${o.id} - ${o.c} ${o.w?`<span class="red">${o.w}</span>`:""}</b><span class="muted">${t(o.s,statusAr[o.s])}</span></div>
+<p class="muted">${o.a==="Pickup"?t("Pickup","استلام من المتجر"):o.a}</p>
+<p class="muted">${line("AI chat: "+o.chat,"محادثة الذكاء الاصطناعي: "+o.chat)}</p>
+<p>${line("Subtotal: $"+subtotal(o).toFixed(2),"المجموع الفرعي: $"+subtotal(o).toFixed(2))}</p>
+<p>${line("Delivery: "+(delivery(o)===0?"FREE":"$"+delivery(o).toFixed(2)),"التوصيل: "+(delivery(o)===0?"مجاني":"$"+delivery(o).toFixed(2)))}</p>
+<p><b>${line("Total: $"+total(o).toFixed(2),"المجموع: $"+total(o).toFixed(2))}</b></p>
+${o.items.map(i=>`<div>${i[1]}x ${itemName(i[0])}</div>`).join("")}
+${below?`<p class="red">${line("Below minimum $10 - needs approval","أقل من الحد الأدنى $10 - يحتاج إلى موافقة")}</p>`:""}
+<div class="row">
 ${o.s==="Waiting"?`<button class="a" onclick="event.stopPropagation();receiveOrder(${o.id})">${receiveLabel}</button><button class="r" onclick="event.stopPropagation();rejectOrder(${o.id})">${t("Reject","رفض")}</button>`:""}
 ${o.s==="Preparing"||o.s==="Dispatched"?`<button class="g" onclick="event.stopPropagation();nextStatus(${o.id})">${o.s==="Preparing"?t("Dispatched","تم الإرسال"):t("Delivered","تم التوصيل")}</button>`:""}
 </div></div>`}
+function miniOrderCard(o){return `<div class="miniCard ${o.s==="Preparing"?"prep":"disp"}" onclick="openOrder(${o.id})">
+<div><b>#${o.id} - ${o.c}</b><br><span class="muted">${t(o.s,statusAr[o.s])}</span><br><span class="muted">${line("Total: $"+total(o).toFixed(2),"المجموع: $"+total(o).toFixed(2))}</span></div>
+<button class="g sm" onclick="event.stopPropagation();nextStatus(${o.id})">${o.s==="Preparing"?t("Dispatched","تم الإرسال"):t("Delivered","تم التوصيل")}</button></div>`}
 
 function render(){let waiting=orders.filter(o=>o.s==="Waiting");
 document.getElementById("sideWait").textContent=waiting.length;
@@ -338,17 +362,17 @@ let qm=document.getElementById("queueMore");
 qm.classList.toggle("hide",!(waiting.length>2&&!showAll));
 qm.innerHTML=`<b>${Math.max(waiting.length-2,0)} ${t("more orders waiting","طلبات إضافية بانتظار التأكيد")}</b><p class="muted">${t("When you press Received, the next order moves up.","عند الضغط على تم الاستلام، ينتقل الطلب التالي إلى الأعلى.")}</p>`;
 document.getElementById("queueBtn").innerHTML=showAll?t("Show less ↑","عرض أقل ↑"):t("View all waiting ↓","عرض كل الطلبات المنتظرة ↓");
-document.getElementById("confirmList").innerHTML=confirmations.length?confirmations.map(c=>`<div class="card priority"><b>#${c.id} - ${c.c}</b><p>${t(c.desc,c.descAr)}<br>${t("Old total","المجموع القديم")}: $${c.oldTotal.toFixed(2)} → <b>${t("New total","المجموع الجديد")}: $${c.newTotal.toFixed(2)}</b></p><div class="row"><button class="a" onclick="approveConfirmation(${c.id})">${t("Approve","موافقة")}</button><button class="r" onclick="rejectConfirmation(${c.id})">${t("Reject","رفض")}</button></div></div>`).join(""):'<div class="card">'+t("No confirmation requests.","لا توجد طلبات تأكيد.")+'</div>';
-document.getElementById("dashOrders").innerHTML=orders.filter(o=>o.s==="Preparing"||o.s==="Dispatched").map(orderCard).join("");
+document.getElementById("confirmList").innerHTML=confirmations.length?confirmations.map(c=>`<div class="card priority"><b>#${c.id} - ${c.c}</b><p>${t(c.desc,c.descAr)}</p><p>${line("Old total: $"+c.oldTotal.toFixed(2),"المجموع القديم: $"+c.oldTotal.toFixed(2))}</p><p><b>${line("New total: $"+c.newTotal.toFixed(2),"المجموع الجديد: $"+c.newTotal.toFixed(2))}</b></p><div class="row"><button class="a" onclick="approveConfirmation(${c.id})">${t("Approve","موافقة")}</button><button class="r" onclick="rejectConfirmation(${c.id})">${t("Reject","رفض")}</button></div></div>`).join(""):'<div class="card">'+t("No confirmation requests.","لا توجد طلبات تأكيد.")+'</div>';
+document.getElementById("dashOrders").innerHTML=orders.filter(o=>o.s==="Preparing"||o.s==="Dispatched").map(miniOrderCard).join("");
 let f=filter==="All"?orders:orders.filter(o=>o.s===filter);
 document.getElementById("ordersList").innerHTML=f.length?f.map(orderCard).join(""):'<div class="card">'+t("No orders found.","لا توجد طلبات.")+'</div>';
 document.getElementById("offerHead").innerHTML=`<div class="crow head"><span>${t("Offer","العرض")}</span><span>${t("Status","الحالة")}</span><span>${t("Time","الوقت")}</span><span>${t("Image","الصورة")}</span><span></span></div>`;
 document.getElementById("offerRows").innerHTML=offers.map((o,i)=>`<div class="crow" style="cursor:pointer" onclick="openOffer(${i})"><b>${t(o.t,o.ar)}</b><span><b>${offerStatus(o.s)}</b></span><span>${t(o.w,o.wAr)}</span><span>${t(o.img,o.img==="Yes"?"نعم":"لا")}</span><b>></b></div>`).join("");
 document.getElementById("syncBtn").innerHTML=t("Sync POS: "+(syncOn?"On":"Off"),"مزامنة نقطة البيع: "+(syncOn?"تعمل":"متوقفة"));
-document.getElementById("importBoxText").innerHTML=`<b>${t("Import preview:","معاينة الاستيراد:")}</b><p>${t("12 new items","12 منتجاً جديداً")}<br>${t("5 prices changed","تغيّرت 5 أسعار")}<br>${t("3 items missing","3 منتجات مفقودة")}</p>`;
-document.getElementById("shopSettings").innerHTML=`<p>${t("Hours: 8am - 10pm","ساعات العمل: 8 صباحاً - 10 مساءً")}<br>${t("Delivery fee: $1.50, free over $30","رسوم التوصيل: $1.50، مجاني فوق $30")}<br>${t("Minimum order: $10","الحد الأدنى للطلب: $10")}</p>`;
-document.getElementById("aiRules").innerHTML=`<p>${t("Confirmation over $50: ON","التأكيد فوق $50: يعمل")}<br>${t("Out of stock alternatives: 3-4 options","بدائل المنتجات غير المتوفرة: 3-4 خيارات")}<br>${t("Complaint: straight to human","الشكوى: مباشرة إلى الإنسان")}<br>${t("Non-Lebanese numbers: Blocked","الأرقام غير اللبنانية: محظورة")}<br>${t("Edit / Cancel before dispatch: Staff approval","التعديل / الإلغاء قبل الإرسال: موافقة الموظفين")}<br>${t("Offers: Only if customer asks or item has an offer","العروض: فقط إذا طلب الزبون أو كان على المنتج عرض")}</p>`;
-document.getElementById("teamSettings").innerHTML=`<p>${t("Dashboard users: 1","مستخدمو لوحة التحكم: 1")}<br>${t("Who can create / pause offers? Owner only","من يمكنه إنشاء / إيقاف العروض؟ المالك فقط")}</p>`;
+document.getElementById("importBoxText").innerHTML=`<b>${t("Import preview:","معاينة الاستيراد:")}</b><p>${t("12 new items","12 منتجاً جديداً")}</p><p>${t("5 prices changed","تغيّرت 5 أسعار")}</p><p>${t("3 items missing","3 منتجات مفقودة")}</p>`;
+document.getElementById("shopSettings").innerHTML=`<p>${t("Hours: 8am - 10pm","ساعات العمل: 8 صباحاً - 10 مساءً")}</p><p>${t("Delivery fee: $1.50, free over $30","رسوم التوصيل: $1.50، مجاني فوق $30")}</p><p>${t("Minimum order: $10","الحد الأدنى للطلب: $10")}</p>`;
+document.getElementById("aiRules").innerHTML=`<p>${t("Confirmation over $50: ON","التأكيد فوق $50: يعمل")}</p><p>${t("Out of stock alternatives: 3-4 options","بدائل المنتجات غير المتوفرة: 3-4 خيارات")}</p><p>${t("Complaint: straight to human","الشكوى: مباشرة إلى الإنسان")}</p><p>${t("Non-Lebanese numbers: Blocked","الأرقام غير اللبنانية: محظورة")}</p><p>${t("Edit / Cancel before dispatch: Staff approval","التعديل / الإلغاء قبل الإرسال: موافقة الموظفين")}</p><p>${t("Offers: Only if customer asks or item has an offer","العروض: فقط إذا طلب الزبون أو كان على المنتج عرض")}</p>`;
+document.getElementById("teamSettings").innerHTML=`<p>${t("Dashboard users: 1","مستخدمو لوحة التحكم: 1")}</p><p>${t("Who can create / pause offers? Owner only","من يمكنه إنشاء / إيقاف العروض؟ المالك فقط")}</p>`;
 catRender(document.getElementById("catSearch").value||"");renderComplaints();renderStats()}
 applyStatic();render();
 </script></body></html>
