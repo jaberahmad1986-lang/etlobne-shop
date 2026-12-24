@@ -4,9 +4,11 @@
 <title>Etlobne - Demo Supermarket - Dashboard</title>
 <style>
 body{font-family:Arial;background:#f4f5f7;margin:0;color:#1f2937}
-header{background:#0b7a43;color:#fff;padding:16px 20px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+header{background:#0b7a43;color:#fff;padding:12px 20px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;align-items:center}
 header .ar{color:#fff}
-.wrap{display:flex;gap:16px;padding:16px;max-width:1250px;margin:auto;align-items:flex-start}
+.brandBig{font-size:28px;font-weight:900;line-height:1}
+.brandSmall{font-size:14px;opacity:.95}
+.wrap{display:flex;gap:16px;padding:16px;max-width:1400px;margin:auto;align-items:flex-start}
 .side{background:#fff;border:1px solid #e5e7eb;border-radius:14px;padding:12px;width:210px;position:sticky;top:16px}
 .side button{display:block;width:100%;text-align:left;border:0;background:#fff;padding:12px;border-radius:10px;cursor:pointer;font-size:16px}
 .side button.on{background:#e6f4ec;color:#0b7a43;font-weight:bold}
@@ -23,6 +25,8 @@ button.g{background:#e5e7eb;border:0;padding:10px 14px;border-radius:9px;text-de
 button.on{background:#0b7a43;color:#fff}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.prioGrid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;align-items:start}
+.prioCol{background:#f9fafb;border:1px solid #e5e7eb;border-radius:14px;padding:12px}
 .crow{display:grid;grid-template-columns:2fr 1fr 1fr 1fr 1fr;gap:10px;padding:12px 10px;border-bottom:1px solid #eee;align-items:center}
 .head{background:#f3f4f6;font-weight:bold;border-radius:10px}
 .stock{background:#0b7a43;color:#fff;text-align:center;padding:7px;border-radius:8px;font-weight:bold}
@@ -30,9 +34,10 @@ button.on{background:#0b7a43;color:#fff}
 .queuebar{background:#fff;border:1px solid #e5e7eb;padding:12px 16px;border-radius:14px;margin-bottom:14px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
 .badge{background:#dc2626;color:#fff;padding:4px 10px;border-radius:20px;font-weight:bold;float:right}
 .bar{height:14px;background:#0b7a43;border-radius:7px}
+@media(max-width:1000px){.prioGrid{grid-template-columns:1fr}}
 @media(max-width:800px){.wrap{flex-direction:column}.side{width:100%;position:static}.grid2,.grid4{grid-template-columns:1fr 1fr}.crow{grid-template-columns:1fr 1fr}}
 </style></head><body>
-<header><b data-en="Etlobne | Demo Supermarket - Dashboard" data-ar="اتلوبني | سوبرماركت تجريبي - لوحة التحكم"></b><b><span data-en="Owner" data-ar="المالك"></span> | <span data-en="Delivery ON" data-ar="التوصيل يعمل"></span></b></header>
+<header><div><div class="brandBig" data-en="Etlobne" data-ar="اطلبني"></div><div class="brandSmall" data-en="Demo Supermarket - Dashboard" data-ar="سوبرماركت تجريبي - لوحة التحكم"></div></div><b><span data-en="Owner" data-ar="المالك"></span> | <span data-en="Delivery ON" data-ar="التوصيل يعمل"></span></b></header>
 <div class="wrap">
 <aside class="side">
 <button class="on" onclick="show('dash',this)"><span data-en="Dashboard" data-ar="لوحة التحكم"></span> <span id="sideWait" class="badge">4</span></button>
@@ -53,9 +58,11 @@ button.on{background:#0b7a43;color:#fff}
 <!-- SIMULATE END -->
 <button class="g" id="queueBtn" onclick="toggleQueue()"></button></div></div>
 <h2 class="muted" data-en="PRIORITY - Action needed now" data-ar="أولوية - يلزم إجراء الآن"></h2>
-<div id="waitingList"></div>
-<div id="queueMore" class="card hide" style="text-align:center"></div>
-<div id="dashComplaint"></div>
+<div class="prioGrid">
+<div class="prioCol"><h3 data-en="1. Waiting Orders" data-ar="1. طلبات بانتظار التأكيد"></h3><div id="waitingList"></div><div id="queueMore" class="hide" style="text-align:center"></div></div>
+<div class="prioCol"><h3 data-en="2. Confirmation Requests" data-ar="2. طلبات تأكيد"></h3><div id="confirmList"></div></div>
+<div class="prioCol"><h3 class="red" data-en="3. Complaints" data-ar="3. الشكاوى"></h3><div id="dashComplaint"></div></div>
+</div><br>
 <h2 data-en="Preparing / Dispatched" data-ar="قيد التحضير / تم الإرسال"></h2><div id="dashOrders"></div>
 </section>
 
@@ -119,7 +126,7 @@ button.on{background:#0b7a43;color:#fff}
 </section>
 
 <section id="settings" class="hide">
-<div style="background:#0b7a43;color:#fff;padding:14px;border-radius:12px"><b data-en="Etlobne - Settings - Demo Supermarket" data-ar="اتلوبني - الإعدادات - سوبرماركت تجريبي"></b></div><br>
+<div style="background:#0b7a43;color:#fff;padding:14px;border-radius:12px"><b data-en="Etlobne - Settings - Demo Supermarket" data-ar="اطلبني - الإعدادات - سوبرماركت تجريبي"></b></div><br>
 <div class="card"><h2 data-en="Shop" data-ar="المتجر"></h2><div id="shopSettings"></div></div>
 <div class="card"><h2 data-en="Language" data-ar="اللغة"></h2>
 <label><input type="radio" name="lang" value="both" checked style="width:auto" onchange="setLang(this.value)"> English + العربية (<span data-en="default" data-ar="الافتراضي"></span>)</label><br>
@@ -155,6 +162,7 @@ let orders=[
 {id:1043,c:"Karim",a:"Pickup",w:"",chat:"4m 10s",s:"Preparing",items:[["Coffee 200g",1,7.20],["Sugar 1kg",1,1.65],["Milk 1L",2,2.00],["Bread",2,1.00]]},
 {id:1041,c:"Maya",a:"Tayoune",w:"",chat:"2m 50s",s:"Dispatched",items:[["Pepsi 2.25L",2,1.80],["Halloumi 250g",1,3.50],["Bread",2,1.00]]},
 {id:1040,c:"Lina",a:"Noueiry",w:"",chat:"5m 00s",s:"Preparing",items:[["Olive Oil",1,11.00],["Rice 1kg",2,2.50],["Coffee 200g",1,7.20]]}];
+let confirmations=[{id:1044,c:"Ahmad",desc:"Add 2 bread +$2.00",descAr:"إضافة 2 خبز +$2.00",oldTotal:16.60,newTotal:18.60}];
 function subtotal(o){return o.items.reduce((s,i)=>s+i[1]*i[2],0)}
 function delivery(o){return o.a==="Pickup"||subtotal(o)>=30?0:1.50}
 function total(o){return subtotal(o)+delivery(o)}
@@ -182,6 +190,8 @@ function setFilter(f,b){filter=f;document.querySelectorAll("#filters button").fo
 function receiveOrder(id){let o=orders.find(x=>x.id===id);if(o){o.s="Preparing";o.w=""}show("dash",document.querySelectorAll(".side button")[0])}
 function rejectOrder(id){orders=orders.filter(x=>x.id!==id);show("dash",document.querySelectorAll(".side button")[0])}
 function nextStatus(id){let o=orders.find(x=>x.id===id);o.s=o.s==="Preparing"?"Dispatched":"Delivered";render()}
+function approveConfirmation(id){confirmations=confirmations.filter(x=>x.id!==id);applyEdit()}
+function rejectConfirmation(id){confirmations=confirmations.filter(x=>x.id!==id);render()}
 
 /* SIMULATE START */
 let simIndex=0;
@@ -272,10 +282,7 @@ document.getElementById("compMonthCount").textContent=complaints.length;
 document.getElementById("compAvg").innerHTML=avgResolve(complaints);
 document.getElementById("compOpen").innerHTML=open.length?open.map(complaintCard).join(""):'<div class="card">'+t("No open complaints.","لا توجد شكاوى مفتوحة.")+'</div>';
 document.getElementById("compResolved").innerHTML=done.length?done.map(complaintCard).join(""):'<div class="card">'+t("No resolved complaints yet.","لا توجد شكاوى محلولة بعد.")+'</div>';
-document.getElementById("dashComplaint").innerHTML=open.length?
-`<div class="card urgent"><b class="red">${t("COMPLAINT","شكوى")} - ${open[0].c} | ${t("Order","طلب")} #${open[0].order} | ${t("Waiting","الانتظار")} ${mins(open[0].created,Date.now())}${t("m","د")}</b>
-<p class="muted">${t(open[0].text,open[0].textAr)}</p><div class="row" style="justify-content:flex-end">
-<button class="r" onclick="show('complaints',document.querySelectorAll('.side button')[2])">${t("Open Complaint","فتح الشكوى")}</button></div></div>`:"";
+document.getElementById("dashComplaint").innerHTML=open.length?open.map(c=>`<div class="card urgent"><b class="red">${t("COMPLAINT","شكوى")} - ${c.c} | ${t("Order","طلب")} #${c.order}</b><p class="muted">${t(c.text,c.textAr)}</p><div class="row" style="justify-content:flex-end"><button class="r" onclick="show('complaints',document.querySelectorAll('.side button')[2])">${t("Open Complaint","فتح الشكوى")}</button></div></div>`).join(""):'<div class="card">'+t("No open complaints.","لا توجد شكاوى مفتوحة.")+'</div>';
 let days={today:1,week:7,month:31}[statsPeriod];
 let inPeriod=complaints.filter(c=>c.created>=Date.now()-days*86400000);
 document.getElementById("stComp").textContent=inPeriod.length;
@@ -331,6 +338,7 @@ let qm=document.getElementById("queueMore");
 qm.classList.toggle("hide",!(waiting.length>2&&!showAll));
 qm.innerHTML=`<b>${Math.max(waiting.length-2,0)} ${t("more orders waiting","طلبات إضافية بانتظار التأكيد")}</b><p class="muted">${t("When you press Received, the next order moves up.","عند الضغط على تم الاستلام، ينتقل الطلب التالي إلى الأعلى.")}</p>`;
 document.getElementById("queueBtn").innerHTML=showAll?t("Show less ↑","عرض أقل ↑"):t("View all waiting ↓","عرض كل الطلبات المنتظرة ↓");
+document.getElementById("confirmList").innerHTML=confirmations.length?confirmations.map(c=>`<div class="card priority"><b>#${c.id} - ${c.c}</b><p>${t(c.desc,c.descAr)}<br>${t("Old total","المجموع القديم")}: $${c.oldTotal.toFixed(2)} → <b>${t("New total","المجموع الجديد")}: $${c.newTotal.toFixed(2)}</b></p><div class="row"><button class="a" onclick="approveConfirmation(${c.id})">${t("Approve","موافقة")}</button><button class="r" onclick="rejectConfirmation(${c.id})">${t("Reject","رفض")}</button></div></div>`).join(""):'<div class="card">'+t("No confirmation requests.","لا توجد طلبات تأكيد.")+'</div>';
 document.getElementById("dashOrders").innerHTML=orders.filter(o=>o.s==="Preparing"||o.s==="Dispatched").map(orderCard).join("");
 let f=filter==="All"?orders:orders.filter(o=>o.s===filter);
 document.getElementById("ordersList").innerHTML=f.length?f.map(orderCard).join(""):'<div class="card">'+t("No orders found.","لا توجد طلبات.")+'</div>';
