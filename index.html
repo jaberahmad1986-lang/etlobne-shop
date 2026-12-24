@@ -1,10 +1,11 @@
 <!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Demo Supermarket - Dashboard</title>
+<title>Etlobne - Demo Supermarket - Dashboard</title>
 <style>
 body{font-family:Arial;background:#f4f5f7;margin:0;color:#1f2937}
-header{background:#0b7a43;color:#fff;padding:16px 20px;display:flex;justify-content:space-between}
+header{background:#0b7a43;color:#fff;padding:16px 20px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+header .ar{color:#fff}
 .wrap{display:flex;gap:16px;padding:16px;max-width:1250px;margin:auto;align-items:flex-start}
 .side{background:#fff;border:1px solid #e5e7eb;border-radius:14px;padding:12px;width:210px;position:sticky;top:16px}
 .side button{display:block;width:100%;text-align:left;border:0;background:#fff;padding:12px;border-radius:10px;cursor:pointer;font-size:16px}
@@ -14,6 +15,7 @@ main{flex:1;min-width:0}.card{background:#fff;border:1px solid #e5e7eb;padding:1
 .priority{border-left:5px solid #d97706}.urgent{border-left:5px solid #dc2626}.done{border-left:5px solid #0b7a43;opacity:.85}.hide{display:none}
 .red{color:#dc2626;font-weight:bold}.green{color:#0b7a43;font-weight:bold}.muted{color:#6b7280}.ar{color:#6b7280;font-size:.92em}
 button .ar,a .ar{color:inherit}
+div[style*="background:#0b7a43"] .ar{color:#fff}
 input,select,textarea{width:100%;padding:11px;margin:6px 0;border:1px solid #ddd;border-radius:10px;box-sizing:border-box}
 button{cursor:pointer}button.a{background:#0b7a43;color:#fff;border:0;padding:10px 14px;border-radius:9px;text-decoration:none;display:inline-block}
 button.r{background:#dc2626;color:#fff;border:0;padding:10px 14px;border-radius:9px}
@@ -30,7 +32,7 @@ button.on{background:#0b7a43;color:#fff}
 .bar{height:14px;background:#0b7a43;border-radius:7px}
 @media(max-width:800px){.wrap{flex-direction:column}.side{width:100%;position:static}.grid2,.grid4{grid-template-columns:1fr 1fr}.crow{grid-template-columns:1fr 1fr}}
 </style></head><body>
-<header><b data-en="Demo Supermarket - Dashboard" data-ar="سوبرماركت تجريبي - لوحة التحكم"></b><b><span data-en="Owner" data-ar="المالك"></span> | <span data-en="Delivery ON" data-ar="التوصيل يعمل"></span></b></header>
+<header><b data-en="Etlobne | Demo Supermarket - Dashboard" data-ar="اتلوبني | سوبرماركت تجريبي - لوحة التحكم"></b><b><span data-en="Owner" data-ar="المالك"></span> | <span data-en="Delivery ON" data-ar="التوصيل يعمل"></span></b></header>
 <div class="wrap">
 <aside class="side">
 <button class="on" onclick="show('dash',this)"><span data-en="Dashboard" data-ar="لوحة التحكم"></span> <span id="sideWait" class="badge">4</span></button>
@@ -117,7 +119,7 @@ button.on{background:#0b7a43;color:#fff}
 </section>
 
 <section id="settings" class="hide">
-<div style="background:#0b7a43;color:#fff;padding:14px;border-radius:12px"><b data-en="Settings - Demo Supermarket" data-ar="الإعدادات - سوبرماركت تجريبي"></b></div><br>
+<div style="background:#0b7a43;color:#fff;padding:14px;border-radius:12px"><b data-en="Etlobne - Settings - Demo Supermarket" data-ar="اتلوبني - الإعدادات - سوبرماركت تجريبي"></b></div><br>
 <div class="card"><h2 data-en="Shop" data-ar="المتجر"></h2><div id="shopSettings"></div></div>
 <div class="card"><h2 data-en="Language" data-ar="اللغة"></h2>
 <label><input type="radio" name="lang" value="both" checked style="width:auto" onchange="setLang(this.value)"> English + العربية (<span data-en="default" data-ar="الافتراضي"></span>)</label><br>
