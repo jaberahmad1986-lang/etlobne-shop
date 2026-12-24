@@ -60,7 +60,6 @@ button.sm{padding:7px 10px;font-size:13px}button.on{background:#0b7a43;color:#ff
 <div class="prioCol"><h3 class="red" data-en="3. Complaints" data-ar="3. الشكاوى"></h3><div id="dashComplaint"></div></div>
 </div><h2 data-en="Preparing / Dispatched" data-ar="قيد التحضير / تم الإرسال"></h2><div id="dashOrders"></div>
 </section>
-
 <section id="orders" class="hide"><h2 data-en="Orders" data-ar="الطلبات"></h2>
 <div class="row" id="filters">
 <button class="g on" onclick="setFilter('All',this)"><span data-en="All" data-ar="الكل"></span></button>
@@ -70,14 +69,12 @@ button.sm{padding:7px 10px;font-size:13px}button.on{background:#0b7a43;color:#ff
 <button class="g" onclick="setFilter('Delivered',this)"><span data-en="Delivered" data-ar="تم التوصيل"></span></button>
 </div><br><div id="ordersList"></div></section>
 <section id="openorder" class="hide"><div id="openOrderDetail"></div></section>
-
 <section id="complaints" class="hide"><h2 data-en="Complaints" data-ar="الشكاوى"></h2>
 <div class="card"><b><span data-en="Open now" data-ar="مفتوحة الآن"></span>: <span id="compOpenCount"></span></b> |
 <b><span data-en="This month" data-ar="هذا الشهر"></span>: <span id="compMonthCount"></span></b> |
 <b><span data-en="Average time to resolve" data-ar="متوسط وقت الحل"></span>: <span id="compAvg"></span></b></div>
 <h3 class="red" data-en="Open" data-ar="مفتوحة"></h3><div id="compOpen"></div>
 <h3 class="green" data-en="Resolved" data-ar="تم حلها"></h3><div id="compResolved"></div></section>
-
 <section id="offers" class="hide">
 <div style="background:#0b7a43;color:#fff;padding:14px;border-radius:12px;display:flex;justify-content:space-between"><b data-en="Offers" data-ar="العروض"></b>
 <button class="g" onclick="document.getElementById('newOffer').classList.toggle('hide')">+ <span data-en="Add Offer" data-ar="إضافة عرض"></span></button></div><br>
@@ -85,10 +82,9 @@ button.sm{padding:7px 10px;font-size:13px}button.on{background:#0b7a43;color:#ff
 <button class="a" onclick="addOffer()"><span data-en="Add Offer" data-ar="إضافة عرض"></span></button></div>
 <div class="card"><div id="offerHead"></div><div id="offerRows"></div></div>
 <div class="card hide" id="offerDetail"></div></section>
-
 <section id="catalog" class="hide">
 <div style="background:#0b7a43;color:#fff;padding:14px;border-radius:12px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px">
-<b><span data-en="Catalog" data-ar="المنتجات"></span> - <span id="catCount"></span></b><div class="row">
+<b><span data-en="Catalog" data-ar="المنتجات"></span> - <span id="catCount"></span> <span data-en="items" data-ar="منتج"></span></b><div class="row">
 <button class="g" onclick="document.getElementById('addBox').classList.toggle('hide')">+ <span data-en="Add Item" data-ar="إضافة منتج"></span></button>
 <button class="g" onclick="document.getElementById('impBox').classList.toggle('hide')"><span data-en="Import Excel" data-ar="استيراد إكسل"></span></button>
 <button class="g" id="syncBtn" onclick="toggleSync()"></button></div></div><br>
@@ -100,7 +96,6 @@ button.sm{padding:7px 10px;font-size:13px}button.on{background:#0b7a43;color:#ff
 <button class="a" onclick="document.getElementById('importMsg').innerHTML=t('Import confirmed','تم تأكيد الاستيراد')"><span data-en="Confirm Import" data-ar="تأكيد الاستيراد"></span></button>
 <p class="green" id="importMsg"></p></div>
 <div class="card"><input id="catSearch" placeholder="Search..." oninput="catRender(this.value)"><div id="catList"></div></div></section>
-
 <section id="stats" class="hide">
 <div style="background:#0b7a43;color:#fff;padding:14px;border-radius:12px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px">
 <b id="statsTitle"></b><div class="row">
@@ -114,7 +109,6 @@ button.sm{padding:7px 10px;font-size:13px}button.on{background:#0b7a43;color:#ff
 <div class="card"><span class="muted" data-en="Complaints" data-ar="الشكاوى"></span><h1 id="stComp"></h1><span class="muted" id="stCompAvg"></span></div></div>
 <div class="card"><b data-en="Top items" data-ar="أكثر المنتجات مبيعاً"></b><div id="topItems"></div></div>
 <div class="card"><b data-en="AI vs Human" data-ar="الذكاء الاصطناعي مقابل الإنسان"></b><p class="green" id="stAI"></p><p id="stHuman"></p></div></section>
-
 <section id="settings" class="hide">
 <div style="background:#0b7a43;color:#fff;padding:14px;border-radius:12px"><b data-en="Settings" data-ar="الإعدادات"></b></div><br>
 <div class="card"><h2 data-en="Shop" data-ar="المتجر"></h2><div id="shopSettings"></div></div>
@@ -128,13 +122,10 @@ button.sm{padding:7px 10px;font-size:13px}button.on{background:#0b7a43;color:#ff
 <button class="a" onclick="saveSettings()"><span data-en="Save Settings" data-ar="حفظ الإعدادات"></span></button>
 <p class="green" id="saveMsg"></p></div></section>
 </main></div>
-
 <script>
 let S=Object.assign({shopName:"Demo Supermarket",shopNameAr:"سوبرماركت تجريبي",phone:"+9613000000",address:"Beirut",open:true,deliveryOn:true,openTime:"08:00",closeTime:"22:00",days:"Mon-Sun",holiday:"",fee:1.50,freeOver:30,minOrder:10,prep:20,deliveryTime:45,zones:"Ras El Nabaa, Msaytbeh, Noueiry, Tayoune",payment:"Cash on delivery",currency:"USD",rate:89500,confirmOver:50,alternatives:"3-4",complaintTo:"Human",escalationPhone:"+9613000000",blockNonLeb:true,blocklist:"",editCancel:"Staff approval",offersRule:"Only if customer asks or item has an offer",aiTone:"Friendly Lebanese",users:"Owner",offerPerm:"Owner only",settingsPerm:"Owner only",statsPerm:"Owner only",notifyOrder:true,notifyComplaint:true,lowStock:5,lang:"both"},JSON.parse(localStorage.getItem("etlobneSettings")||"{}"));
-let showAll=false,filter="All",editApplied=false,statsPeriod="today",currentOrderId=null,lang=S.lang,syncOn=false;
-/* FIX bilingual: no <br> inside inline labels, Arabic isolated RTL */
+let showAll=false,filter="All",statsPeriod="today",currentOrderId=null,lang=S.lang,syncOn=false;
 function t(en,ar){if(lang==="en")return en;if(lang==="ar")return '<span dir="rtl">'+ar+'</span>';return en+' <span class="ar" dir="rtl">'+ar+'</span>'}
-function line(en,ar){return t(en,ar)}
 function esc(v){return String(v).replace(/"/g,"&quot;")}
 function field(id,en,ar,val,type="text"){return `<label>${t(en,ar)}<input id="${id}" type="${type}" value="${esc(val)}"></label>`}
 function check(id,en,ar,val){return `<label><input id="${id}" type="checkbox" ${val?"checked":""}> ${t(en,ar)}</label>`}
@@ -150,7 +141,7 @@ document.getElementById("sideStatus").innerHTML=st;}
 function setLang(v){lang=v;S.lang=v;localStorage.setItem("etlobneSettings",JSON.stringify(S));applyStatic();render();if(currentOrderId&&!document.getElementById("openorder").classList.contains("hide"))openOrder(currentOrderId)}
 const statusAr={Waiting:"بانتظار التأكيد",Preparing:"قيد التحضير",Dispatched:"تم الإرسال",Delivered:"تم التوصيل"};
 const catAr={Drinks:"مشروبات",Dairy:"ألبان وأجبان",Kilo:"بالكيلو",Grocery:"مواد غذائية",Household:"منزلية",Meat:"لحوم"};
-const itemAr={"Pepsi 2.25L":"بيبسي 2.25 لتر","Halloumi 250g":"حلوم 250غ","Tomatoes":"بندورة","Chicken Breast":"صدر دجاج","Labne 500g":"لبنة 500غ","Akkawi Cheese":"جبنة عكاوي","Milk 1L":"حليب 1 لتر","Bread":"خبز","Arabic Bread":"خبز عربي","Eggs 30":"بيض 30","Chips":"تشيبس","Coffee 200g":"قهوة 200غ","Sugar 1kg":"سكر 1كغ","Olive Oil":"زيت زيتون","Rice 1kg":"أرز 1كغ"};
+const itemAr={"Pepsi 2.25L":"بيبسي 2.25 لتر","Halloumi 250g":"حلوم 250غ","Tomatoes":"بندورة","Chicken Breast":"صدر دجاج","Labne 500g":"لبنة 500غ","Akkawi Cheese":"جبنة عكاوي","Milk 1L":"حليب 1 لتر","Bread":"خبز","Arabic Bread":"خبز عربي","Pepsi 1L":"بيبسي 1 لتر","Pepsi 330ml":"بيبسي 330مل","Chips":"تشيبس","Eggs 30":"بيض 30","Yogurt":"لبن","Butter":"زبدة","Cheese Slices":"شرائح جبنة","Olive Oil":"زيت زيتون","Pasta 500g":"معكرونة 500غ","Rice 1kg":"أرز 1كغ","Sugar 1kg":"سكر 1كغ","Coffee 200g":"قهوة 200غ","Tea 100g":"شاي 100غ","Juice Orange 1L":"عصير برتقال 1 لتر","Water 6x1.5L":"مياه 6×1.5 لتر","Chocolate":"شوكولاتة","Biscuits":"بسكويت","Honey":"عسل","Jam":"مربى","Cornflakes":"كورن فليكس","Tomato Sauce":"صلصة بندورة","Tuna":"تونا","Beans":"فاصوليا","Chickpeas":"حمص","Lentils":"عدس","Flour 1kg":"طحين 1كغ","Salt":"ملح","Shampoo":"شامبو","Soap":"صابون","Toothpaste":"معجون أسنان","Tissues":"محارم","Detergent":"مسحوق غسيل","Sponge":"إسفنجة","Aluminum Foil":"ورق ألمنيوم","Minced Meat 1kg":"لحم مفروم 1كغ","Hotdog":"هوت دوغ","Frozen Peas":"بازيلا مجمدة","Frozen Fries":"بطاطا مجمدة","Ice Cream 1L":"بوظة 1 لتر","Orange 1kg":"برتقال 1كغ","Banana 1kg":"موز 1كغ","Apple 1kg":"تفاح 1كغ","Cucumber 1kg":"خيار 1كغ","Tomato 1kg":"بندورة 1كغ","Potato 1kg":"بطاطا 1كغ","Onion 1kg":"بصل 1كغ","Carrot 1kg":"جزر 1كغ","Lettuce":"خس","Mint":"نعناع","Parsley":"بقدونس","Basil":"حبق","Dates 500g":"تمر 500غ"};
 function itemName(n){return t(n,itemAr[n]||n)}
 let orders=[
 {id:1044,c:"Ahmad",a:"Ras El Nabaa",w:"04:10",chat:"3m 20s",s:"Waiting",items:[["Pepsi 2.25L",2,1.8],["Bread",1,1],["Tomatoes",1,1.2],["Halloumi 250g",1,3.5],["Eggs 30",1,5.8]]},
@@ -175,7 +166,7 @@ let offers=[
 {t:"Halloumi + Labne + Akkawi bundle $5.50",ar:"حلوم + لبنة + عكاوي بـ $5.50",s:"ACTIVE",w:"22 Dec - 25 Dec",wAr:"22 - 25 كانون الأول",img:"Yes"},
 {t:"Buy 3 Lay's, pay for 2",ar:"اشترِ 3 وادفع 2",s:"PAUSED",w:"Paused now",wAr:"متوقف الآن",img:"No"},
 {t:"1L Juice + Chips $2",ar:"عصير + تشيبس بـ $2",s:"EXPIRED",w:"Ended",wAr:"انتهى",img:"Yes"}];
-let cats=[["Pepsi 2.25L","Drinks","$1.80","In Stock"],["Halloumi 250g","Dairy","$3.50","In Stock"],["Tomatoes","Kilo","$1.20 / kg","In Stock"],["Chicken Breast","Kilo","$5.50 / kg","Out of Stock"],["Labne 500g","Dairy","$3.60","In Stock"],["Akkawi Cheese","Dairy","$5.40","In Stock"],["Milk 1L","Dairy","$2.00","In Stock"],["Bread","Grocery","$1.00","In Stock"],["Eggs 30","Dairy","$5.80","In Stock"],["Chips","Grocery","$1.25","In Stock"],["Coffee 200g","Grocery","$7.20","In Stock"],["Olive Oil","Grocery","$11.00","In Stock"],["Rice 1kg","Grocery","$2.50","In Stock"],["Sugar 1kg","Grocery","$1.65","In Stock"]];
+let cats=[["Pepsi 2.25L","Drinks","$1.80","In Stock"],["Halloumi 250g","Dairy","$3.50","In Stock"],["Tomatoes","Kilo","$1.20 / kg","In Stock"],["Chicken Breast","Kilo","$5.50 / kg","Out of Stock"],["Labne 500g","Dairy","$3.60","In Stock"],["Akkawi Cheese","Dairy","$5.40","In Stock"],["Milk 1L","Dairy","$2.00","In Stock"],["Bread","Grocery","$1.00","In Stock"],["Pepsi 1L","Drinks","$1.35","In Stock"],["Pepsi 330ml","Drinks","$0.85","In Stock"],["Chips","Grocery","$1.25","In Stock"],["Eggs 30","Dairy","$5.80","In Stock"],["Yogurt","Dairy","$1.70","In Stock"],["Butter","Dairy","$4.40","In Stock"],["Cheese Slices","Dairy","$4.60","In Stock"],["Olive Oil","Grocery","$11.00","In Stock"],["Pasta 500g","Grocery","$1.85","In Stock"],["Rice 1kg","Grocery","$2.50","In Stock"],["Sugar 1kg","Grocery","$1.65","In Stock"],["Coffee 200g","Grocery","$7.20","In Stock"],["Tea 100g","Grocery","$2.10","In Stock"],["Juice Orange 1L","Drinks","$2.35","In Stock"],["Water 6x1.5L","Drinks","$1.50","In Stock"],["Chocolate","Grocery","$1.65","In Stock"],["Biscuits","Grocery","$1.05","In Stock"],["Honey","Grocery","$8.10","In Stock"],["Jam","Grocery","$2.90","In Stock"],["Cornflakes","Grocery","$3.50","In Stock"],["Tomato Sauce","Grocery","$1.40","In Stock"],["Tuna","Grocery","$2.65","In Stock"],["Beans","Grocery","$1.95","In Stock"],["Chickpeas","Grocery","$1.75","In Stock"],["Lentils","Grocery","$1.50","In Stock"],["Flour 1kg","Grocery","$1.30","In Stock"],["Salt","Grocery","$0.60","In Stock"],["Shampoo","Household","$4.30","In Stock"],["Soap","Household","$1.05","In Stock"],["Toothpaste","Household","$2.35","In Stock"],["Tissues","Household","$1.65","In Stock"],["Detergent","Household","$4.70","In Stock"],["Sponge","Household","$0.50","In Stock"],["Aluminum Foil","Household","$1.85","In Stock"],["Minced Meat 1kg","Meat","$12.90","In Stock"],["Hotdog","Meat","$3.80","In Stock"],["Frozen Peas","Grocery","$2.20","In Stock"],["Frozen Fries","Grocery","$2.70","In Stock"],["Ice Cream 1L","Dairy","$5.40","In Stock"],["Orange 1kg","Kilo","$2.20 / kg","In Stock"],["Banana 1kg","Kilo","$1.85 / kg","In Stock"],["Apple 1kg","Kilo","$3.25 / kg","In Stock"],["Cucumber 1kg","Kilo","$1.40 / kg","In Stock"],["Tomato 1kg","Kilo","$1.30 / kg","In Stock"],["Potato 1kg","Kilo","$1.10 / kg","In Stock"],["Onion 1kg","Kilo","$0.95 / kg","In Stock"],["Carrot 1kg","Kilo","$1.20 / kg","In Stock"],["Lettuce","Kilo","$0.85","In Stock"],["Mint","Kilo","$0.50","In Stock"],["Parsley","Kilo","$0.40","In Stock"],["Basil","Kilo","$0.60","In Stock"],["Dates 500g","Grocery","$4.30","In Stock"]];
 let stats={today:["Today","اليوم",47,"$612","$13.00","AI completed alone: 41 orders (87%)","أكمل الذكاء الاصطناعي وحده: 41 طلباً","Human stepped in: 6 orders (13%)","تدخل الإنسان: 6 طلبات"],
 week:["This Week","هذا الأسبوع",298,"$3,940","$13.22","AI completed alone: 261 orders (88%)","أكمل الذكاء الاصطناعي وحده: 261 طلباً","Human stepped in: 37 orders (12%)","تدخل الإنسان: 37 طلباً"],
 month:["This Month","هذا الشهر",1215,"$16,480","$13.56","AI completed alone: 1,070 orders (88%)","أكمل الذكاء الاصطناعي وحده: 1,070 طلباً","Human stepped in: 145 orders (12%)","تدخل الإنسان: 145 طلباً"]};
@@ -216,10 +207,10 @@ function complaintCard(c){let open=!c.resolved;return `<div class="card ${open?"
 <p><b>${t("Customer","الزبون")}:</b> ${c.c}</p><p><b>${t("Order","الطلب")}:</b> #${c.order}</p>
 <p><b>${t("Received","تم الاستلام")}:</b> ${fmtTime(c.created)}</p>
 ${c.note?`<p class="muted">${t(c.note,c.noteAr)}</p>`:""}
-${c.reply?`<p class="green">${t("Reply sent","تم إرسال الرد")}: ${esc(c.reply)}</p>`:""}
-<textarea id="reply${c.id}" placeholder="Reply to customer"></textarea>
+${c.reply?`<p class="green">${t("Reply sent via AI to customer","تم إرسال الرد عبر الذكاء الاصطناعي إلى الزبون")}: ${esc(c.reply)}</p>`:""}
+<textarea id="reply${c.id}" placeholder="Reply via AI to customer"></textarea>
 <div class="row"><a class="a" href="tel:${c.phone}">${t("Call Customer","اتصال بالزبون")}</a>
-<button class="g" onclick="sendReply(${c.id})">${t("Send Reply","إرسال الرد")}</button>
+<button class="g" onclick="sendReply(${c.id})">${t("Send via AI","إرسال عبر الذكاء الاصطناعي")}</button>
 ${open?`<button class="g" onclick="resolveComplaint(${c.id})">${t("Mark Resolved","تحديد كمحلولة")}</button>`:`<button class="g" onclick="reopenComplaint(${c.id})">${t("Reopen","إعادة فتح")}</button>`}</div></div>`}
 function renderComplaints(){let open=complaints.filter(c=>!c.resolved),done=complaints.filter(c=>c.resolved);
 document.getElementById("compDot").textContent=open.length?"●"+open.length:"";
@@ -239,7 +230,7 @@ d.innerHTML=`<b>${t(o.t,o.ar)}</b><p>${t("Status","الحالة")}: ${offerStatu
 ${o.s!=="EXPIRED"?`<button class="g" onclick="toggleOffer(${i})">${o.s==="ACTIVE"?t("Pause","إيقاف"):t("Activate","تفعيل")}</button>`:""}
 <button class="r" onclick="deleteOffer(${i})">${t("Delete","حذف")}</button></div>`}
 function addOffer(){let v=document.getElementById("offerText").value.trim();if(!v)return;offers.unshift({t:v,ar:v,s:"ACTIVE",w:"Until owner stops it",wAr:"حتى يوقفه المالك",img:document.getElementById("offerImg").value?"Yes":"No"});render()}
-function catRender(q){q=(q||"").toLowerCase();let f=cats.filter(x=>x[0].toLowerCase().includes(q));
+function catRender(q){q=(q||"").toLowerCase();let f=cats.filter(x=>x[0].toLowerCase().includes(q)||(itemAr[x[0]]||"").includes(q));
 document.getElementById("catCount").textContent=cats.length;document.getElementById("sideCat").textContent=cats.length;
 document.getElementById("catList").innerHTML=`<div class="crow head"><span>${t("Item","المنتج")}</span><span>${t("Category","الفئة")}</span><span>${t("Price","السعر")}</span><span>${t("Stock","المخزون")}</span><span></span></div>`+
 f.map(x=>`<div class="crow"><b>${itemName(x[0])}</b><span>${t(x[1],catAr[x[1]]||x[1])}</span><b>${x[2]}</b><span class="${x[3]==="In Stock"?"stock":"out"}">${t(x[3],x[3]==="In Stock"?"متوفر":"غير متوفر")}</span><button class="g" onclick="editPrice(${cats.indexOf(x)})">${t("Edit Price","تعديل السعر")}</button></div>`).join("")}
