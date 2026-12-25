@@ -2,6 +2,7 @@
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Etlobne - Demo Supermarket - Dashboard</title>
+<script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
 <style>
 body{font-family:Arial;background:#f4f5f7;margin:0;color:#1f2937}
 header{background:#0b7a43;color:#fff;padding:12px 20px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;align-items:center}
@@ -34,6 +35,7 @@ button.sm{padding:7px 10px;font-size:13px}button.on{background:#0b7a43;color:#ff
 .badge{background:#dc2626;color:#fff;padding:4px 10px;border-radius:20px;font-weight:bold;margin-left:auto}
 .bar{height:14px;background:#0b7a43;border-radius:7px}
 .offerImg{max-width:220px;max-height:160px;border-radius:10px;display:block;margin:10px 0}
+.zoneCard{border:1px solid #e5e7eb;border-radius:12px;padding:12px;margin:12px 0;background:#f9fafb}
 @media(max-width:1000px){.prioGrid{grid-template-columns:1fr}}
 @media(max-width:800px){.wrap{flex-direction:column}.side{width:100%;position:static}.grid4{grid-template-columns:1fr 1fr}.crow{grid-template-columns:1fr 1fr}}
 </style></head><body>
@@ -100,16 +102,16 @@ button.sm{padding:7px 10px;font-size:13px}button.on{background:#0b7a43;color:#ff
 <button class="g" id="syncBtn" onclick="toggleSync()"></button></div></div><br>
 <div id="addBox" class="card hide"><select id="nCat"><option>Drinks</option><option>Dairy</option><option>Kilo</option><option>Grocery</option><option>Household</option><option>Meat</option></select>
 <input id="nName" placeholder="Item name English">
-<input id="nNameAr" placeholder="اسم المنتج بالعربية (اختياري)">
+<input id="nNameAr" placeholder="اسم المنتج بالعربية (اختياري - يترجم تلقائياً إذا فارغ)">
 <input id="nPrice" placeholder="Price $">
 <select id="nStock"><option>In Stock</option><option>Out of Stock</option></select>
 <button class="a" onclick="addItem()"><span data-en="Save Item" data-ar="حفظ المنتج"></span></button></div>
 <div id="impBox" class="card hide">
-<p class="muted">CSV format: name,category,price,stock<br>Example: Pepsi 2.25L,Drinks,1.80,In Stock</p>
-<input id="importFile" type="file" accept=".csv,.txt" onchange="previewImport(this)">
+<p class="muted">Excel (.xlsx / .xls) or CSV. Columns: name, name_ar, category, price, stock<br>Example: Pepsi 2.25L, بيبسي, Drinks, 1.80, In Stock<br>name_ar is optional, it will auto-translate if empty.</p>
+<input id="importFile" type="file" accept=".csv,.txt,.xlsx,.xls" onchange="previewImport(this)">
 <div id="importBoxText"></div>
 <div class="row"><button class="a" onclick="confirmImport()"><span data-en="Confirm Import" data-ar="تأكيد الاستيراد"></span></button>
-<button class="g" onclick="document.getElementById('impBox').classList.add('hide')"><span data-en="Cancel" data-ar="إلغاء"></span></button></div>
+<button class="g" onclick="cancelImport()"><span data-en="Cancel" data-ar="إلغاء"></span></button></div>
 <p class="green" id="importMsg"></p></div>
 <div class="card"><input id="catSearch" placeholder="Search..." oninput="catRender(this.value)"><div id="catList"></div></div></section>
 <section id="stats" class="hide">
@@ -139,7 +141,8 @@ button.sm{padding:7px 10px;font-size:13px}button.on{background:#0b7a43;color:#ff
 <p class="green" id="saveMsg"></p></div></section>
 </main></div>
 <script>
-let S=Object.assign({shopName:"Demo Supermarket",shopNameAr:"سوبرماركت تجريبي",phone:"+9613000000",address:"Beirut",open:true,deliveryOn:true,openTime:"08:00",closeTime:"22:00",days:"Mon-Sun",holiday:"",fee:1.50,freeOver:30,minOrder:10,prep:20,deliveryTime:45,zones:"Ras El Nabaa, Msaytbeh, Noueiry, Tayoune",payment:"Cash on delivery",currency:"USD",rate:89500,confirmOver:50,alternatives:"3-4",complaintTo:"Human",escalationPhone:"+9613000000",blockNonLeb:true,blocklist:"",editCancel:"Staff approval",offersRule:"Only if customer asks or item has an offer",aiTone:"Friendly Lebanese",users:"Owner",offerPerm:"Owner only",settingsPerm:"Owner only",statsPerm:"Owner only",notifyOrder:true,notifyComplaint:true,lowStock:5,lang:"both"},JSON.parse(localStorage.getItem("etlobneSettings")||"{}"));
+let S=Object.assign({shopName:"Demo Supermarket",shopNameAr:"سوبرماركت تجريبي",phone:"+9613000000",address:"Beirut",open:true,deliveryOn:true,openTime:"08:00",closeTime:"22:00",days:"Mon-Sun",holiday:"",fee:1.50,freeOver:30,minOrder:10,prep:20,deliveryTime:45,zones:"Ras El Nabaa, Msaytbeh, Noueiry, Tayoune",allDeliveryFree:false,deliveryZones:[{name:"Zone 1",areas:"Ras El Nabaa, Msaytbeh, Noueiry, Tayoune",fee:1.50,freeOver:30,minOrder:"",active:true}],payment:"Cash on delivery",currency:"USD",rate:89500,confirmOver:50,alternatives:"3-4",complaintTo:"Human",escalationPhone:"+9613000000",blockNonLeb:true,blocklist:"",editCancel:"Staff approval",offersRule:"Only if customer asks or item has an offer",aiTone:"Friendly Lebanese",users:"Owner",offerPerm:"Owner only",settingsPerm:"Owner only",statsPerm:"Owner only",notifyOrder:true,notifyComplaint:true,lowStock:5,lang:"both"},JSON.parse(localStorage.getItem("etlobneSettings")||"{}"));
+if(!Array.isArray(S.deliveryZones)||!S.deliveryZones.length)S.deliveryZones=[{name:"Zone 1",areas:S.zones||"",fee:S.fee,freeOver:S.freeOver,minOrder:"",active:true}];
 let showAll=false,filter="All",statsPeriod="today",currentOrderId=null,lang=S.lang,syncOn=false,editApplied=false,importRows=[];
 function t(en,ar){if(!ar||ar===en)return en;if(lang==="en")return en;if(lang==="ar")return '<span dir="rtl">'+ar+'</span>';return en+' <span class="ar" dir="rtl">'+ar+'</span>'}
 function esc(v){return String(v??"").replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;")}
@@ -156,7 +159,12 @@ function setLang(v){lang=v;S.lang=v;localStorage.setItem("etlobneSettings",JSON.
 const statusAr={Waiting:"بانتظار التأكيد",Preparing:"قيد التحضير",Dispatched:"تم الإرسال",Delivered:"تم التوصيل"};
 const catAr={Drinks:"مشروبات",Dairy:"ألبان وأجبان",Kilo:"بالكيلو",Grocery:"مواد غذائية",Household:"منزلية",Meat:"لحوم"};
 let itemAr={"Pepsi 2.25L":"بيبسي 2.25 لتر","Halloumi 250g":"حلوم 250غ","Tomatoes":"بندورة","Chicken Breast":"صدر دجاج","Labne 500g":"لبنة 500غ","Akkawi Cheese":"جبنة عكاوي","Milk 1L":"حليب 1 لتر","Bread":"خبز","Arabic Bread":"خبز عربي","Pepsi 1L":"بيبسي 1 لتر","Pepsi 330ml":"بيبسي 330مل","Chips":"تشيبس","Eggs 30":"بيض 30","Yogurt":"لبن","Butter":"زبدة","Cheese Slices":"شرائح جبنة","Olive Oil":"زيت زيتون","Pasta 500g":"معكرونة 500غ","Rice 1kg":"أرز 1كغ","Sugar 1kg":"سكر 1كغ","Coffee 200g":"قهوة 200غ","Tea 100g":"شاي 100غ","Juice Orange 1L":"عصير برتقال 1 لتر","Water 6x1.5L":"مياه 6×1.5 لتر","Chocolate":"شوكولاتة","Biscuits":"بسكويت","Honey":"عسل","Jam":"مربى","Cornflakes":"كورن فليكس","Tomato Sauce":"صلصة بندورة","Tuna":"تونا","Beans":"فاصوليا","Chickpeas":"حمص","Lentils":"عدس","Flour 1kg":"طحين 1كغ","Salt":"ملح","Shampoo":"شامبو","Soap":"صابون","Toothpaste":"معجون أسنان","Tissues":"محارم","Detergent":"مسحوق غسيل","Sponge":"إسفنجة","Aluminum Foil":"ورق ألمنيوم","Minced Meat 1kg":"لحم مفروم 1كغ","Hotdog":"هوت دوغ","Frozen Peas":"بازيلا مجمدة","Frozen Fries":"بطاطا مجمدة","Ice Cream 1L":"بوظة 1 لتر","Orange 1kg":"برتقال 1كغ","Banana 1kg":"موز 1كغ","Apple 1kg":"تفاح 1كغ","Cucumber 1kg":"خيار 1كغ","Tomato 1kg":"بندورة 1كغ","Potato 1kg":"بطاطا 1كغ","Onion 1kg":"بصل 1كغ","Carrot 1kg":"جزر 1كغ","Lettuce":"خس","Mint":"نعناع","Parsley":"بقدونس","Basil":"حبق","Dates 500g":"تمر 500غ"};
+try{Object.assign(itemAr,JSON.parse(localStorage.getItem("etlobneItemAr")||"{}"))}catch(e){}
+function saveItemAr(){localStorage.setItem("etlobneItemAr",JSON.stringify(itemAr))}
 function itemName(n){return t(n,itemAr[n]||"")}
+async function autoAr(name){if(!name||itemAr[name]||/[\u0600-\u06FF]/.test(name))return itemAr[name]||"";
+try{let r=await fetch("https://api.mymemory.translated.net/get?q="+encodeURIComponent(name)+"&langpair=en|ar");let j=await r.json();
+let v=j&&j.responseData&&j.responseData.translatedText;if(v&&v.toLowerCase()!==name.toLowerCase()){itemAr[name]=v;saveItemAr();return v}}catch(e){}return ""}
 let orders=[
 {id:1044,c:"Ahmad",a:"Ras El Nabaa",w:"04:10",chat:"3m 20s",s:"Waiting",items:[["Pepsi 2.25L",2,1.8],["Bread",1,1],["Tomatoes",1,1.2],["Halloumi 250g",1,3.5],["Eggs 30",1,5.8]]},
 {id:1045,c:"Sara",a:"Msaytbeh",w:"02:30",chat:"2m 05s",s:"Waiting",items:[["Milk 1L",1,2],["Bread",2,1],["Chips",1,1.25]]},
@@ -167,9 +175,15 @@ let orders=[
 {id:1040,c:"Lina",a:"Noueiry",w:"",chat:"5m 00s",s:"Preparing",items:[["Olive Oil",1,11],["Rice 1kg",2,2.5],["Coffee 200g",1,7.2]]}];
 let confirmations=[{id:1044,c:"Ahmad",desc:"Add 2 bread +$2.00",descAr:"إضافة 2 خبز +$2.00",oldTotal:16.6,newTotal:18.6}];
 function subtotal(o){return o.items.reduce((s,i)=>s+i[1]*i[2],0)}
-function delivery(o){return o.a==="Pickup"||!S.deliveryOn||subtotal(o)>=+S.freeOver?0:+S.fee}
+function normArea(v){return String(v||"").trim().toLowerCase().replace(/\s+/g," ")}
+function findZone(area){let a=normArea(area);if(!a||a==="pickup")return null;
+return (S.deliveryZones||[]).find(z=>z.active!==false&&String(z.areas||"").split(",").map(normArea).filter(Boolean).includes(a))||null}
+function zoneMin(o){let z=findZone(o.a);return z&&z.minOrder!==""&&z.minOrder!=null?+z.minOrder:+S.minOrder}
+function delivery(o){if(o.a==="Pickup"||!S.deliveryOn||S.allDeliveryFree)return 0;
+let z=findZone(o.a),fee=z?+z.fee:+S.fee,freeOver=z&&z.freeOver!==""&&z.freeOver!=null?+z.freeOver:+S.freeOver;
+return subtotal(o)>=freeOver?0:fee}
 function total(o){return subtotal(o)+delivery(o)}
-function belowMin(o){return subtotal(o)<+S.minOrder}
+function belowMin(o){return o.a!=="Pickup"&&subtotal(o)<zoneMin(o)}
 let now=Date.now();
 let complaints=[
 {id:1,c:"Jad",order:1042,phone:"+9613000000",text:"Pepsi warm / late delivery",textAr:"بيبسي ساخنة / تأخر التوصيل",note:"Best time to call: After 7 PM",noteAr:"أفضل وقت للاتصال: بعد 7 مساءً",created:now-12*60000,resolved:null,reply:""},
@@ -197,6 +211,7 @@ let s=samples[simIndex++%samples.length];orders.unshift({id:Math.max(...orders.m
 function applyEdit(){if(editApplied)return;editApplied=true;let o=orders.find(x=>x.id===1044);if(o)o.items.push(["Arabic Bread",2,1])}
 function approveConfirmation(){applyEdit();confirmations=[];render()}
 function openOrder(id){currentOrderId=id;let o=orders.find(x=>x.id===id);if(!o)return;
+let z=findZone(o.a);
 let action=o.s==="Waiting"?`<button class="a" onclick="detailReceive(${o.id})">${belowMin(o)?t("Approve below minimum & Receive","الموافقة والاستلام"):t("Received","تم الاستلام")}</button><button class="r" onclick="rejectOrder(${o.id})">${t("Reject Order","رفض الطلب")}</button>`
 :o.s==="Preparing"?`<button class="a" onclick="detailNext(${o.id})">${t("Dispatched","تم الإرسال")}</button>`
 :o.s==="Dispatched"?`<button class="a" onclick="detailNext(${o.id})">${t("Delivered","تم التوصيل")}</button>`:`<b class="green">${t("Delivered","تم التوصيل")}</b>`;
@@ -209,8 +224,8 @@ let editBox=o.id===1044?`<div class="card"><b>${t("Edit Order","تعديل ال�
 <button class="a" onclick="applyEdit();confirmations=[];openOrder(1044);render()">${editApplied?t("Sent to Customer","تم الإرسال إلى الزبون"):t("Confirm and Send","تأكيد وإرسال")}</button></div></div>`:"";
 openOrderDetail.innerHTML=`
 <div style="background:#0b7a43;color:#fff;padding:14px;border-radius:12px;display:flex;justify-content:space-between;flex-wrap:wrap"><b>${t("Order","طلب")} #${o.id} - ${o.c}</b><b>${t(o.s,statusAr[o.s])}</b></div><br>
-<div class="card"><p><b>${t("Customer","الزبون")}:</b> ${o.c}</p><p class="muted">${o.a} • ${t("AI chat","محادثة الذكاء الاصطناعي")}: ${o.chat}</p>
-${belowMin(o)?`<p class="red">${t("Below minimum $"+S.minOrder+" - needs approval","أقل من الحد الأدنى - يحتاج موافقة")}</p>`:""}
+<div class="card"><p><b>${t("Customer","الزبون")}:</b> ${o.c}</p><p class="muted">${o.a}${z?" - "+esc(z.name):""} • ${t("AI chat","محادثة الذكاء الاصطناعي")}: ${o.chat}</p>
+${belowMin(o)?`<p class="red">${t("Below minimum $"+zoneMin(o)+" - needs approval","أقل من الحد الأدنى - يحتاج موافقة")}</p>`:""}
 ${o.items.map(i=>`<div>${i[1]}x ${itemName(i[0])} <b style="float:right">$${(i[1]*i[2]).toFixed(2)}</b></div>`).join("")}
 <p>${t("Subtotal","المجموع الفرعي")}: $${subtotal(o).toFixed(2)}</p>
 <p>${t("Delivery","التوصيل")}: ${delivery(o)===0?t("FREE","مجاني"):"$"+delivery(o).toFixed(2)}</p>
@@ -288,45 +303,97 @@ f.map(x=>{let i=cats.indexOf(x);return `<div class="crow"><b>${itemName(x[0])}</
 function toggleStock(i){cats[i][3]=cats[i][3]==="In Stock"?"Out of Stock":"In Stock";catRender(catSearch.value)}
 function deleteItem(i){if(confirm("Delete "+cats[i][0]+"?")){cats.splice(i,1);catRender(catSearch.value)}}
 function editPrice(i){let n=prompt("New price for "+cats[i][0],cats[i][2]);if(n)cats[i][2]=n;catRender(catSearch.value)}
-function addItem(){let n=nName.value.trim(),ar=nNameAr.value.trim(),p=nPrice.value.trim();if(!n||!p)return;
-if(ar)itemAr[n]=ar;else delete itemAr[n];
+async function addItem(){let n=nName.value.trim(),ar=nNameAr.value.trim(),p=nPrice.value.trim();if(!n||!p)return;
+if(ar){itemAr[n]=ar;saveItemAr()}else await autoAr(n);
 cats.unshift([n,nCat.value,p.startsWith("$")?p:"$"+p,nStock.value]);
 nName.value="";nNameAr.value="";nPrice.value="";catRender("")}
-function previewImport(input){let file=input.files[0];if(!file)return;
-file.text().then(txt=>{importRows=txt.trim().split(/\r?\n/).map(l=>l.split(",").map(x=>x.trim())).filter(r=>r.length>=3&&r[0].toLowerCase()!=="name");
-let newCount=importRows.filter(r=>!cats.some(c=>c[0].toLowerCase()===r[0].toLowerCase())).length;
-let changed=importRows.filter(r=>{let c=cats.find(c=>c[0].toLowerCase()===r[0].toLowerCase());return c&&c[2]!=="$"+r[2].replace("$","")}).length;
+function parseCSV(txt){let rows=[],row=[],cur="",q=false;txt=txt.replace(/^\uFEFF/,"");
+for(let i=0;i<txt.length;i++){let c=txt[i];
+if(q){if(c==='"'&&txt[i+1]==='"'){cur+='"';i++}else if(c==='"')q=false;else cur+=c}
+else if(c==='"')q=true;else if(c===","){row.push(cur.trim());cur=""}
+else if(c==="\n"){row.push(cur.trim());rows.push(row);row=[];cur=""}
+else if(c!=="\r")cur+=c}
+if(cur||row.length){row.push(cur.trim());rows.push(row)}return rows}
+function rowsToImport(rows){rows=rows.filter(r=>r.some(x=>String(x).trim()!==""));if(!rows.length)return[];
+let head=rows[0].map(x=>String(x).trim().toLowerCase());
+let hasHead=head.some(h=>["name","item","product","name_ar","arabic","category","price","stock"].includes(h));
+let idx={name:0,nameAr:-1,cat:1,price:2,stock:3};
+if(hasHead){idx={name:head.findIndex(h=>["name","item","product"].includes(h)),
+nameAr:head.findIndex(h=>["name_ar","arabic","name arabic","الاسم"].includes(h)),
+cat:head.indexOf("category"),price:head.indexOf("price"),stock:head.indexOf("stock")};rows=rows.slice(1)}
+return rows.map(r=>({name:String(r[idx.name]??"").trim(),
+nameAr:idx.nameAr>=0?String(r[idx.nameAr]??"").trim():"",
+cat:idx.cat>=0?String(r[idx.cat]??"").trim():"Grocery",
+price:String(r[idx.price]??"").trim(),
+stock:idx.stock>=0?String(r[idx.stock]??"").trim():"In Stock"})).filter(r=>r.name&&r.price!=="")}
+async function previewImport(input){let file=input.files[0];if(!file)return;importMsg.textContent="";
+try{let rows;
+if(/\.(xlsx|xls)$/i.test(file.name)){if(typeof XLSX==="undefined")throw new Error("Excel reader not loaded, check internet");
+let wb=XLSX.read(await file.arrayBuffer(),{type:"array"});
+rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,defval:""})}
+else rows=parseCSV(await file.text());
+importRows=rowsToImport(rows);
+let newCount=importRows.filter(r=>!cats.some(c=>c[0].toLowerCase()===r.name.toLowerCase())).length;
+let changed=importRows.filter(r=>{let c=cats.find(c=>c[0].toLowerCase()===r.name.toLowerCase());
+return c&&c[2]!=="$"+String(r.price).replace("$","")}).length;
 importBoxText.innerHTML=`<b>${t("Import preview","معاينة الاستيراد")}:</b><p>${importRows.length} rows, ${newCount} new, ${changed} prices changed</p>`+
-importRows.slice(0,5).map(r=>`<div>${esc(r.join(" | "))}</div>`).join("")})}
-function confirmImport(){if(!importRows.length){importMsg.innerHTML=t("Choose a CSV file first","اختر ملف CSV أولاً");return}
-importRows.forEach(r=>{let price=r[2].startsWith("$")?r[2]:"$"+r[2],stock=r[3]==="Out of Stock"?"Out of Stock":"In Stock";
-let c=cats.find(c=>c[0].toLowerCase()===r[0].toLowerCase());
-if(c){c[1]=r[1]||c[1];c[2]=price;c[3]=stock}else cats.unshift([r[0],r[1]||"Grocery",price,stock])});
-importMsg.innerHTML=t("Import confirmed","تم تأكيد الاستيراد")+": "+importRows.length+" rows";importRows=[];catRender("")}
+importRows.slice(0,5).map(r=>`<div>${esc([r.name,r.nameAr,r.cat,r.price,r.stock].filter(Boolean).join(" | "))}</div>`).join("")}
+catch(e){importRows=[];importBoxText.innerHTML='<p class="red">'+esc(e.message)+'</p>'}}
+function clearImport(){importRows=[];importBoxText.innerHTML="";importFile.value=""}
+function cancelImport(){clearImport();importMsg.textContent="";document.getElementById("impBox").classList.add("hide")}
+async function confirmImport(){if(!importRows.length){importMsg.innerHTML=t("Choose an Excel or CSV file first","اختر ملف إكسل أو CSV أولاً");return}
+let rows=importRows;importMsg.innerHTML=t("Importing...","جاري الاستيراد...");
+for(let r of rows){let price=String(r.price).startsWith("$")?String(r.price):"$"+r.price;
+let stock=/out/i.test(r.stock)?"Out of Stock":"In Stock";
+let c=cats.find(c=>c[0].toLowerCase()===r.name.toLowerCase());
+if(r.nameAr){itemAr[r.name]=r.nameAr;saveItemAr()}else if(!itemAr[r.name])await autoAr(r.name);
+if(c){c[1]=r.cat||c[1];c[2]=price;c[3]=stock}else cats.unshift([r.name,r.cat||"Grocery",price,stock])}
+clearImport();importMsg.innerHTML=t("Import confirmed","تم تأكيد الاستيراد")+": "+rows.length+" rows";catRender("")}
 function toggleSync(){syncOn=!syncOn;render()}
 function setStats(k,b){statsPeriod=k;b.parentElement.querySelectorAll("button").forEach(x=>x.classList.remove("on"));b.classList.add("on");renderStats();renderComplaints()}
 function renderStats(){let s=stats[statsPeriod];statsTitle.innerHTML=t("Stats - "+s[0],"الإحصائيات - "+s[1]);
 stOrders.textContent=s[2];stRevenue.textContent=s[3];stAvg.textContent=s[4];stAI.innerHTML=t(s[5],s[6]);stHuman.innerHTML=t(s[7],s[8]);
 topItems.innerHTML=[["Pepsi 2.25L",80],["Halloumi 250g",65],["Tomatoes",55]].map(x=>`<p>${itemName(x[0])}</p><div class="bar" style="width:${x[1]}%"></div>`).join("")}
-function orderCard(o){return `<div class="card clickable ${o.s==="Waiting"?"priority":""}" onclick="openOrder(${o.id})">
+function orderCard(o){let z=findZone(o.a);return `<div class="card clickable ${o.s==="Waiting"?"priority":""}" onclick="openOrder(${o.id})">
 <div class="row" style="justify-content:space-between"><b>#${o.id} - ${o.c} ${o.w?`<span class="red">${o.w}</span>`:""}</b><span class="muted">${t(o.s,statusAr[o.s])}</span></div>
-<p class="muted">${o.a}</p><p>${t("Subtotal","المجموع الفرعي")}: $${subtotal(o).toFixed(2)}</p>
+<p class="muted">${o.a}${z?" - "+esc(z.name):""}</p><p>${t("Subtotal","المجموع الفرعي")}: $${subtotal(o).toFixed(2)}</p>
 <p>${t("Delivery","التوصيل")}: ${delivery(o)===0?t("FREE","مجاني"):"$"+delivery(o).toFixed(2)}</p>
 <p><b>${t("Total","المجموع")}: $${total(o).toFixed(2)}</b></p>
 ${o.items.map(i=>`<div>${i[1]}x ${itemName(i[0])}</div>`).join("")}
-${belowMin(o)?`<p class="red">${t("Below minimum $"+S.minOrder,"أقل من الحد الأدنى")}</p>`:""}
+${belowMin(o)?`<p class="red">${t("Below minimum $"+zoneMin(o),"أقل من الحد الأدنى")}</p>`:""}
 <div class="row">${o.s==="Waiting"?`<button class="a" onclick="event.stopPropagation();receiveOrder(${o.id})">${t("Received","تم الاستلام")}</button><button class="r" onclick="event.stopPropagation();rejectOrder(${o.id})">${t("Reject","رفض")}</button>`:""}
 ${o.s==="Preparing"||o.s==="Dispatched"?`<button class="g" onclick="event.stopPropagation();nextStatus(${o.id})">${o.s==="Preparing"?t("Dispatched","تم الإرسال"):t("Delivered","تم التوصيل")}</button>`:""}</div></div>`}
+function collectZones(){let cards=document.querySelectorAll(".zoneCard");if(!cards.length)return S.deliveryZones;
+return [...cards].map(card=>({name:card.querySelector(".zName").value.trim()||"Zone",
+areas:card.querySelector(".zAreas").value.split(",").map(x=>x.trim()).filter(Boolean).join(", "),
+fee:+card.querySelector(".zFee").value||0,
+freeOver:card.querySelector(".zFree").value===""?"":+card.querySelector(".zFree").value,
+minOrder:card.querySelector(".zMin").value===""?"":+card.querySelector(".zMin").value,
+active:card.querySelector(".zActive").checked}))}
+function addZone(){S.deliveryZones=collectZones();
+S.deliveryZones.push({name:"Zone "+(S.deliveryZones.length+1),areas:"",fee:S.fee,freeOver:S.freeOver,minOrder:"",active:true});renderSettings()}
+function deleteZone(i){S.deliveryZones=collectZones();S.deliveryZones.splice(i,1);renderSettings()}
+function zonesHTML(){return `<h3>${t("Delivery Zones","مناطق التوصيل")}</h3>`+
+check("s_allDeliveryFree","All Delivery Free","التوصيل مجاني للكل",S.allDeliveryFree)+
+S.deliveryZones.map((z,i)=>`<div class="zoneCard">
+<label>${t("Zone name","اسم المنطقة")}<input class="zName" value="${esc(z.name)}"></label>
+<label>${t("Areas (comma separated)","المناطق (مفصولة بفواصل)")}<input class="zAreas" value="${esc(z.areas)}" placeholder="Ras El Nabaa, Msaytbeh, المصيطبة"></label>
+<label>${t("Delivery fee $","رسوم التوصيل $")}<input class="zFee" type="number" step="0.01" value="${esc(z.fee)}"></label>
+<label>${t("Free over $","مجاني فوق $")}<input class="zFree" type="number" step="0.01" value="${esc(z.freeOver)}"></label>
+<label>${t("Minimum order $ (empty = shop minimum)","الحد الأدنى $ (فارغ = حد المتجر)")}<input class="zMin" type="number" step="0.01" value="${esc(z.minOrder)}"></label>
+<label><input class="zActive" type="checkbox" ${z.active!==false?"checked":""}> ${t("Active","فعّالة")}</label>
+<button class="r sm" onclick="deleteZone(${i})">${t("Delete Zone","حذف المنطقة")}</button></div>`).join("")+
+`<button class="g" onclick="addZone()">+ ${t("Add Zone","إضافة منطقة")}</button>`}
 function renderSettings(){
 shopSettings.innerHTML=field("s_shopName","Shop name","اسم المتجر",S.shopName)+field("s_shopNameAr","Shop name Arabic","اسم المتجر بالعربية",S.shopNameAr)
 +field("s_phone","Phone / WhatsApp","الهاتف / واتساب",S.phone)+field("s_address","Address","العنوان",S.address)
 +check("s_open","Shop open now","المتجر مفتوح الآن",S.open)+check("s_deliveryOn","Delivery ON","التوصيل يعمل",S.deliveryOn)
 +field("s_openTime","Opening time","وقت الفتح",S.openTime,"time")+field("s_closeTime","Closing time","وقت الإغلاق",S.closeTime,"time")
 +field("s_days","Working days","أيام العمل",S.days)+field("s_holiday","Holiday / special hours","عطلة / ساعات خاصة",S.holiday);
-deliverySettings.innerHTML=field("s_fee","Delivery fee $","رسوم التوصيل $",S.fee,"number")+field("s_freeOver","Free delivery over $","توصيل مجاني فوق $",S.freeOver,"number")
-+field("s_minOrder","Minimum order $","الحد الأدنى للطلب $",S.minOrder,"number")+field("s_prep","Prep time minutes","وقت التحضير بالدقائق",S.prep,"number")
+deliverySettings.innerHTML=zonesHTML()
++field("s_fee","Default delivery fee $","رسوم التوصيل الافتراضية $",S.fee,"number")+field("s_freeOver","Default free delivery over $","توصيل مجاني افتراضياً فوق $",S.freeOver,"number")
++field("s_minOrder","Shop minimum order $","الحد الأدنى للمتجر $",S.minOrder,"number")+field("s_prep","Prep time minutes","وقت التحضير بالدقائق",S.prep,"number")
 +field("s_deliveryTime","Estimated delivery minutes","وقت التوصيل المتوقع بالدقائق",S.deliveryTime,"number")
-+field("s_zones","Delivery zones","مناطق التوصيل",S.zones)
 +sel("s_payment","Payment methods","طرق الدفع",S.payment,["Cash on delivery","Cash + Card","Cash + Whish","Cash + Card + Whish"])
 +sel("s_currency","Currency","العملة",S.currency,["USD","LBP","USD + LBP"])+field("s_rate","USD to LBP rate","سعر الدولار",S.rate,"number");
 aiRules.innerHTML=field("s_confirmOver","Confirmation over $","التأكيد فوق $",S.confirmOver,"number")
@@ -345,7 +412,9 @@ teamSettings.innerHTML=field("s_users","Dashboard users (comma separated)","مس
 +check("s_notifyOrder","New order notification","إشعار طلب جديد",S.notifyOrder)
 +check("s_notifyComplaint","Complaint notification","إشعار شكوى",S.notifyComplaint)
 +field("s_lowStock","Low stock threshold","حد المخزون المنخفض",S.lowStock,"number")}
-function saveSettings(){["shopName","shopNameAr","phone","address","openTime","closeTime","days","holiday","zones","payment","currency","alternatives","complaintTo","escalationPhone","blocklist","editCancel","offersRule","aiTone","users","offerPerm","settingsPerm","statsPerm"].forEach(k=>S[k]=document.getElementById("s_"+k).value);
+function saveSettings(){S.deliveryZones=collectZones();S.allDeliveryFree=document.getElementById("s_allDeliveryFree").checked;
+S.zones=S.deliveryZones.map(z=>z.areas).join(", ");
+["shopName","shopNameAr","phone","address","openTime","closeTime","days","holiday","payment","currency","alternatives","complaintTo","escalationPhone","blocklist","editCancel","offersRule","aiTone","users","offerPerm","settingsPerm","statsPerm"].forEach(k=>S[k]=document.getElementById("s_"+k).value);
 ["fee","freeOver","minOrder","prep","deliveryTime","rate","confirmOver","lowStock"].forEach(k=>S[k]=+document.getElementById("s_"+k).value);
 ["open","deliveryOn","blockNonLeb","notifyOrder","notifyComplaint"].forEach(k=>S[k]=document.getElementById("s_"+k).checked);
 localStorage.setItem("etlobneSettings",JSON.stringify(S));applyStatic();render();
