@@ -39,11 +39,14 @@ button.sm{padding:7px 10px;font-size:13px}button.on{background:#0b7a43;color:#ff
 .convGrid{display:grid;grid-template-columns:340px 1fr;gap:14px;align-items:start}
 .convItem{background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:12px;margin-bottom:8px;cursor:pointer}
 .convItem.on{border-color:#0b7a43;background:#e6f4ec}
+.convItem.needsHuman{border-left:5px solid #dc2626}
 .chatBox{background:#f9fafb;border:1px solid #e5e7eb;border-radius:14px;padding:14px;max-height:520px;overflow:auto}
 .msg{max-width:78%;padding:10px 12px;border-radius:14px;margin:8px 0;line-height:1.45}
 .msg.customer{background:#fff;border:1px solid #e5e7eb;margin-right:auto}
 .msg.ai{background:#0b7a43;color:#fff;margin-left:auto}
 .msg small{display:block;opacity:.75;margin-top:4px}
+.pill{display:inline-block;padding:4px 10px;border-radius:20px;font-size:13px;font-weight:bold}
+.pill.ai{background:#e6f4ec;color:#0b7a43}.pill.human{background:#fee2e2;color:#dc2626}.pill.closed{background:#e5e7eb;color:#374151}
 @media(max-width:1000px){.prioGrid{grid-template-columns:1fr}.convGrid{grid-template-columns:1fr}}
 @media(max-width:800px){.wrap{flex-direction:column}.side{width:100%;position:static}.grid4{grid-template-columns:1fr 1fr}.crow{grid-template-columns:1fr 1fr}}
 </style></head><body>
@@ -83,6 +86,12 @@ button.sm{padding:7px 10px;font-size:13px}button.on{background:#0b7a43;color:#ff
 </div><br><div id="ordersList"></div></section>
 <section id="conversations" class="hide">
 <div style="background:#0b7a43;color:#fff;padding:14px;border-radius:12px"><b data-en="Conversations" data-ar="المحادثات"></b></div><br>
+<div class="row" id="convFilters">
+<button class="g on" onclick="setConvFilter('All',this)"><span data-en="All" data-ar="الكل"></span></button>
+<button class="g" onclick="setConvFilter('AI',this)"><span data-en="AI handling" data-ar="الذكاء الاصطناعي يعالج"></span></button>
+<button class="g" onclick="setConvFilter('Human',this)"><span data-en="Needs human" data-ar="يحتاج إنسان"></span></button>
+<button class="g" onclick="setConvFilter('Closed',this)"><span data-en="Order placed / Closed" data-ar="تم الطلب / مغلقة"></span></button>
+</div><br>
 <div class="convGrid">
 <div><input id="convSearch" placeholder="Search customer..." oninput="renderConversations(this.value)"><div id="convList"></div></div>
 <div id="convDetail"></div>
@@ -158,7 +167,7 @@ button.sm{padding:7px 10px;font-size:13px}button.on{background:#0b7a43;color:#ff
 <script>
 let S=Object.assign({shopName:"Demo Supermarket",shopNameAr:"سوبرماركت تجريبي",phone:"+9613000000",address:"Beirut",open:true,deliveryOn:true,openTime:"08:00",closeTime:"22:00",days:"Mon-Sun",holiday:"",fee:1.50,freeOver:30,minOrder:10,prep:20,deliveryTime:45,zones:"Ras El Nabaa, Msaytbeh, Noueiry, Tayoune",allDeliveryFree:false,deliveryZones:[{name:"Zone 1",areas:"Ras El Nabaa, Msaytbeh, Noueiry, Tayoune",fee:1.50,freeOver:30,minOrder:"",active:true}],payment:"Cash on delivery",currency:"USD",rate:89500,confirmOver:50,alternatives:"3-4",complaintTo:"Human",escalationPhone:"+9613000000",blockNonLeb:true,blocklist:"",editCancel:"Staff approval",offersRule:"Only if customer asks or item has an offer",aiTone:"Friendly Lebanese",users:"Owner",offerPerm:"Owner only",settingsPerm:"Owner only",statsPerm:"Owner only",notifyOrder:true,notifyComplaint:true,lowStock:5,lang:"both"},JSON.parse(localStorage.getItem("etlobneSettings")||"{}"));
 if(!Array.isArray(S.deliveryZones)||!S.deliveryZones.length)S.deliveryZones=[{name:"Zone 1",areas:S.zones||"",fee:S.fee,freeOver:S.freeOver,minOrder:"",active:true}];
-let showAll=false,filter="All",statsPeriod="today",currentOrderId=null,lang=S.lang,syncOn=false,editApplied=false,importRows=[],selectedConvId=1044;
+let showAll=false,filter="All",convFilter="All",statsPeriod="today",currentOrderId=null,lang=S.lang,syncOn=false,editApplied=false,importRows=[],selectedConvId=1044;
 function t(en,ar){if(!ar||ar===en)return en;if(lang==="en")return en;if(lang==="ar")return '<span dir="rtl">'+ar+'</span>';return en+' <span class="ar" dir="rtl">'+ar+'</span>'}
 function esc(v){return String(v??"").replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;")}
 function field(id,en,ar,val,type="text"){return `<label>${t(en,ar)}<input id="${id}" type="${type}" value="${esc(val)}"></label>`}
@@ -189,11 +198,11 @@ let orders=[
 {id:1041,c:"Maya",a:"Tayoune",w:"",chat:"2m 50s",s:"Dispatched",items:[["Pepsi 2.25L",2,1.8],["Halloumi 250g",1,3.5],["Bread",2,1]]},
 {id:1040,c:"Lina",a:"Noueiry",w:"",chat:"5m 00s",s:"Preparing",items:[["Olive Oil",1,11],["Rice 1kg",2,2.5],["Coffee 200g",1,7.2]]}];
 let conversations=[
-{id:1044,c:"Ahmad",a:"Ras El Nabaa",time:"10:42",unread:1,messages:[["customer","Marhaba, badde 2 Pepsi kbir, rabta khibiz, kilo banadoura, halloum, w kartounet bayd","10:39"],["ai","Ahlan Ahmad! Tamam, sajjalt: 2x Pepsi 2.25L, 1x Bread, 1kg Tomatoes, 1x Halloumi 250g, 1x Eggs 30. Baddak delivery 3a Ras El Nabaa?","10:40"],["customer","Eh please, w adde l total?","10:41"],["ai","L subtotal $15.10, delivery $1.50, l total $16.60. Ba3atna l talab lal mahal lal ta2kid.","10:42"]]},
-{id:1045,c:"Sara",a:"Msaytbeh",time:"10:38",unread:1,messages:[["customer","Hi, badde halib, 2 khibiz, w chips","10:36"],["ai","Ahlan Sara! Sajjalt: 1x Milk 1L, 2x Bread, 1x Chips. Delivery 3a Msaytbeh?","10:37"],["customer","Eh","10:38"],["ai","Tamam, l total ma3 delivery $6.75. Natrin ta2kid l mahal.","10:38"]]},
-{id:1046,c:"Lina",a:"Noueiry",time:"10:35",unread:0,messages:[["customer","Badde 2 halloum, 2 pepsi, w bayd","10:33"],["ai","Tamam Lina, sajjalt l talab w ba3atto lal mahal.","10:35"]]},
-{id:1047,c:"Omar",a:"Tayoune",time:"10:31",unread:0,messages:[["customer","2 halib, 2 khibiz, 2 chips please","10:30"],["ai","Wosel Omar, sajjalt l talab.","10:31"]]},
-{id:1043,c:"Karim",a:"Pickup",time:"10:20",unread:0,messages:[["customer","Badde ahwe, sekkar, halib w khibiz, ana beje bekhodon","10:18"],["ai","Tamam Karim, pickup. L mahal 3am yhadder l talab.","10:20"]]}];
+{id:1044,c:"Ahmad",a:"Ras El Nabaa",time:"10:42",unread:1,status:"Human",messages:[["customer","Marhaba, badde 2 Pepsi kbir, rabta khibiz, kilo banadoura, halloum, w kartounet bayd","10:39"],["ai","Ahlan Ahmad! Tamam, sajjalt: 2x Pepsi 2.25L, 1x Bread, 1kg Tomatoes, 1x Halloumi 250g, 1x Eggs 30. Baddak delivery 3a Ras El Nabaa?","10:40"],["customer","Eh please, w adde l total? W iza fina nzid 2 khibiz kamen?","10:41"],["ai","L total $16.60. Lal izafe, natrin ta2kid l mahal.","10:42"]]},
+{id:1045,c:"Sara",a:"Msaytbeh",time:"10:38",unread:1,status:"AI",messages:[["customer","Hi, badde halib, 2 khibiz, w chips","10:36"],["ai","Ahlan Sara! Sajjalt: 1x Milk 1L, 2x Bread, 1x Chips. Delivery 3a Msaytbeh?","10:37"],["customer","Eh","10:38"],["ai","Tamam, l total ma3 delivery $6.75. Natrin ta2kid l mahal.","10:38"]]},
+{id:1046,c:"Lina",a:"Noueiry",time:"10:35",unread:0,status:"AI",messages:[["customer","Badde 2 halloum, 2 pepsi, w bayd","10:33"],["ai","Tamam Lina, sajjalt l talab w ba3atto lal mahal.","10:35"]]},
+{id:1047,c:"Omar",a:"Tayoune",time:"10:31",unread:0,status:"AI",messages:[["customer","2 halib, 2 khibiz, 2 chips please","10:30"],["ai","Wosel Omar, sajjalt l talab.","10:31"]]},
+{id:1043,c:"Karim",a:"Pickup",time:"10:20",unread:0,status:"Closed",messages:[["customer","Badde ahwe, sekkar, halib w khibiz, ana beje bekhodon","10:18"],["ai","Tamam Karim, pickup. L mahal 3am yhadder l talab.","10:20"]]}];
 let confirmations=[{id:1044,c:"Ahmad",desc:"Add 2 bread +$2.00",descAr:"إضافة 2 خبز +$2.00",oldTotal:16.6,newTotal:18.6}];
 function subtotal(o){return o.items.reduce((s,i)=>s+i[1]*i[2],0)}
 function normArea(v){return String(v||"").trim().toLowerCase().replace(/\s+/g," ")}
@@ -223,29 +232,45 @@ function show(id,b){document.querySelectorAll("main section").forEach(s=>s.class
 if(b){document.querySelectorAll(".side button").forEach(x=>x.classList.remove("on"));b.classList.add("on")}render()}
 function toggleQueue(){showAll=!showAll;render()}
 function setFilter(f,b){filter=f;document.querySelectorAll("#filters button").forEach(x=>x.classList.remove("on"));b.classList.add("on");render()}
+function setConvFilter(f,b){convFilter=f;document.querySelectorAll("#convFilters button").forEach(x=>x.classList.remove("on"));b.classList.add("on");renderConversations(convSearch?convSearch.value:"")}
 function receiveOrder(id){let o=orders.find(x=>x.id===id);o.s="Preparing";o.w="";render()}
 function rejectOrder(id){orders=orders.filter(x=>x.id!==id);show("dash",document.querySelectorAll(".side button")[0])}
 function nextStatus(id){let o=orders.find(x=>x.id===id);o.s=o.s==="Preparing"?"Dispatched":"Delivered";render()}
 let simIndex=0;
 function simulateOrder(){let samples=[{c:"Sample Customer",a:"Ras El Nabaa",items:[["Pepsi 2.25L",2,1.8],["Halloumi 250g",1,3.5],["Bread",1,1]]},{c:"Nour",a:"Msaytbeh",items:[["Eggs 30",1,5.8],["Milk 1L",1,2],["Labne 500g",1,3.6]]}];
 let s=samples[simIndex++%samples.length];let id=Math.max(...orders.map(o=>o.id))+1;orders.unshift({id:id,c:s.c,a:s.a,w:"00:00",chat:"0m 45s",s:"Waiting",items:JSON.parse(JSON.stringify(s.items))});
-conversations.unshift({id:id,c:s.c,a:s.a,time:"Now",unread:1,messages:[["customer","Marhaba, badde a3mol talab","Now"],["ai","Ahlan! Sajjalt l talab w ba3atto lal mahal lal ta2kid.","Now"]]});selectedConvId=id;showAll=true;render()}
+conversations.unshift({id:id,c:s.c,a:s.a,time:"Now",unread:1,status:"AI",messages:[["customer","Marhaba, badde a3mol talab","Now"],["ai","Ahlan! Sajjalt l talab w ba3atto lal mahal lal ta2kid.","Now"]]});selectedConvId=id;showAll=true;render()}
 function applyEdit(){if(editApplied)return;editApplied=true;let o=orders.find(x=>x.id===1044);if(o)o.items.push(["Arabic Bread",2,1])}
 function approveConfirmation(){applyEdit();confirmations=[];render()}
+function convPill(c){if(c.status==="Human")return `<span class="pill human">${t("Needs human","يحتاج إنسان")}</span>`;
+if(c.status==="Closed")return `<span class="pill closed">${t("Order placed / Closed","تم الطلب / مغلقة")}</span>`;
+return `<span class="pill ai">${t("AI handling","الذكاء الاصطناعي يعالج")}</span>`}
+function setConvStatus(id,st){let c=conversations.find(x=>x.id===id);if(c){c.status=st;if(st!=="Human")c.unread=0}renderConversations(convSearch?convSearch.value:"")}
 function openConv(id){selectedConvId=id;let c=conversations.find(x=>x.id===id);if(c)c.unread=0;renderConversations(convSearch?convSearch.value:"")}
 function renderConversations(q=""){if(!document.getElementById("convList"))return;
-sideConv.textContent=conversations.reduce((s,c)=>s+(c.unread||0),0)||"";
-let list=conversations.filter(c=>c.c.toLowerCase().includes((q||"").toLowerCase()));
+let convUnread=conversations.reduce((s,c)=>s+(c.unread||0),0);
+sideConv.textContent=convUnread||"";sideConv.style.display=convUnread?"":"none";
+let list=conversations.filter(c=>c.c.toLowerCase().includes((q||"").toLowerCase())&&(convFilter==="All"||c.status===convFilter));
 convList.innerHTML=list.length?list.map(c=>{let o=orders.find(x=>x.id===c.id);let last=c.messages[c.messages.length-1];
-return `<div class="convItem ${c.id===selectedConvId?"on":""}" onclick="openConv(${c.id})">
+return `<div class="convItem ${c.id===selectedConvId?"on":""} ${c.status==="Human"?"needsHuman":""}" onclick="openConv(${c.id})">
 <div class="row" style="justify-content:space-between"><b>${esc(c.c)}</b><span class="muted">${esc(c.time)}</span></div>
+<p>${convPill(c)}</p>
 <p class="muted">${esc(c.a)} ${o?"• #"+o.id+" • "+t(o.s,statusAr[o.s]):""}</p>
 <p>${esc(last[1])}</p>${c.unread?`<span class="badge">${c.unread}</span>`:""}</div>`}).join(""):'<div class="card">'+t("No conversations found.","لا توجد محادثات.")+'</div>';
 let c=conversations.find(x=>x.id===selectedConvId)||list[0];
 if(!c){convDetail.innerHTML='<div class="card">'+t("Select a conversation.","اختر محادثة.")+'</div>';return}
 selectedConvId=c.id;let o=orders.find(x=>x.id===c.id);
 convDetail.innerHTML=`<div class="card"><div class="row" style="justify-content:space-between"><b>${esc(c.c)}</b><span class="muted">${esc(c.a)} ${o?"• "+t("Order","طلب")+" #"+o.id:""}</span></div>
-<div class="chatBox">${c.messages.map(m=>`<div class="msg ${m[0]}"><b>${m[0]==="ai"?"Etlobne AI":esc(c.c)}</b><br>${esc(m[1])}<small>${esc(m[2])}</small></div>`).join("")}</div></div>
+<p>${convPill(c)}</p>
+${c.status==="Human"?`<p class="red">${t("AI stopped. This conversation needs the shop.","توقف الذكاء الاصطناعي. هذه المحادثة تحتاج المتجر.")}</p>`:""}
+${c.status==="AI"?`<p class="green">${t("AI is handling this conversation. No action needed.","الذكاء الاصطناعي يعالج هذه المحادثة. لا يلزم إجراء.")}</p>`:""}
+${c.status==="Closed"?`<p class="muted">${t("Order placed. Conversation closed.","تم وضع الطلب. المحادثة مغلقة.")}</p>`:""}
+<div class="chatBox">${c.messages.map(m=>`<div class="msg ${m[0]}"><b>${m[0]==="ai"?"Etlobne AI":esc(c.c)}</b><br>${esc(m[1])}<small>${esc(m[2])}</small></div>`).join("")}</div>
+<br><div class="row">
+<button class="g sm" onclick="setConvStatus(${c.id},'AI')">${t("AI handling","الذكاء الاصطناعي يعالج")}</button>
+<button class="r sm" onclick="setConvStatus(${c.id},'Human')">${t("Needs human","يحتاج إنسان")}</button>
+<button class="g sm" onclick="setConvStatus(${c.id},'Closed')">${t("Order placed / Closed","تم الطلب / مغلقة")}</button>
+</div></div>
 ${o?`<div class="card"><b>${t("Order extracted by AI","الطلب المستخرج بواسطة الذكاء الاصطناعي")}</b>
 ${o.items.map(i=>`<div>${i[1]}x ${itemName(i[0])} <b style="float:right">$${(i[1]*i[2]).toFixed(2)}</b></div>`).join("")}
 <p>${t("Subtotal","المجموع الفرعي")}: $${subtotal(o).toFixed(2)}</p>
@@ -465,7 +490,7 @@ S.zones=S.deliveryZones.map(z=>z.areas).join(", ");
 localStorage.setItem("etlobneSettings",JSON.stringify(S));applyStatic();render();
 saveMsg.innerHTML=t("Settings saved and applied","تم حفظ الإعدادات وتطبيقها")}
 function render(){let waiting=orders.filter(o=>o.s==="Waiting");
-sideWait.textContent=waiting.length;topWait.textContent=waiting.length;
+sideWait.textContent=waiting.length||"";sideWait.style.display=waiting.length?"":"none";topWait.textContent=waiting.length;
 let list=showAll?waiting:waiting.slice(0,2);
 waitingList.innerHTML=list.length?list.map(orderCard).join(""):'<div class="card">'+t("No orders waiting.","لا توجد طلبات منتظرة.")+'</div>';
 queueMore.innerHTML=waiting.length>2&&!showAll?`<b>${waiting.length-2} ${t("more orders waiting","طلبات إضافية منتظرة")}</b>`:"";
