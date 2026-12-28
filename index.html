@@ -16,6 +16,7 @@ main{flex:1;min-width:0}.card{background:#fff;border:1px solid #e5e7eb;padding:1
 .clickable{cursor:pointer}.priority{border-left:5px solid #d97706}.urgent{border-left:5px solid #dc2626}.done{border-left:5px solid #0b7a43;opacity:.9}.hide{display:none}
 .red{color:#dc2626;font-weight:bold}.green{color:#0b7a43;font-weight:bold}.muted{color:#6b7280}
 .ar{color:#6b7280;font-size:.92em}button .ar,header .ar,.sideTop .ar{color:inherit}
+div[style*="background:#0b7a43"] .ar{color:#fff !important;opacity:.92}
 input,select,textarea{width:100%;padding:11px;margin:6px 0;border:1px solid #ddd;border-radius:10px;box-sizing:border-box;background:#fff}
 label{display:block;margin-top:10px;font-weight:bold}label input[type=checkbox],label input[type=radio]{width:auto}
 button{cursor:pointer}button.a{background:#0b7a43;color:#fff;border:0;padding:10px 14px;border-radius:9px;text-decoration:none;display:inline-block}
@@ -233,7 +234,8 @@ if(b){document.querySelectorAll(".side button").forEach(x=>x.classList.remove("o
 function toggleQueue(){showAll=!showAll;render()}
 function setFilter(f,b){filter=f;document.querySelectorAll("#filters button").forEach(x=>x.classList.remove("on"));b.classList.add("on");render()}
 function setConvFilter(f,b){convFilter=f;document.querySelectorAll("#convFilters button").forEach(x=>x.classList.remove("on"));b.classList.add("on");renderConversations(convSearch?convSearch.value:"")}
-function receiveOrder(id){let o=orders.find(x=>x.id===id);o.s="Preparing";o.w="";render()}
+function closeConvForOrder(id){let c=conversations.find(x=>x.id===id);if(c){c.status="Closed";c.unread=0}}
+function receiveOrder(id){let o=orders.find(x=>x.id===id);o.s="Preparing";o.w="";closeConvForOrder(id);render()}
 function rejectOrder(id){orders=orders.filter(x=>x.id!==id);show("dash",document.querySelectorAll(".side button")[0])}
 function nextStatus(id){let o=orders.find(x=>x.id===id);o.s=o.s==="Preparing"?"Dispatched":"Delivered";render()}
 let simIndex=0;
@@ -262,14 +264,14 @@ if(!c){convDetail.innerHTML='<div class="card">'+t("Select a conversation.","ا�
 selectedConvId=c.id;let o=orders.find(x=>x.id===c.id);
 convDetail.innerHTML=`<div class="card"><div class="row" style="justify-content:space-between"><b>${esc(c.c)}</b><span class="muted">${esc(c.a)} ${o?"• "+t("Order","طلب")+" #"+o.id:""}</span></div>
 <p>${convPill(c)}</p>
-${c.status==="Human"?`<p class="red">${t("AI stopped. This conversation needs the shop.","توقف الذكاء الاصطناعي. هذه المحادثة تحتاج المتجر.")}</p>`:""}
+${c.status==="Human"?`<p class="red">${t("Shop is handling this conversation. AI is paused.","المتجر يعالج هذه المحادثة. الذكاء الاصطناعي متوقف.")}</p>`:""}
 ${c.status==="AI"?`<p class="green">${t("AI is handling this conversation. No action needed.","الذكاء الاصطناعي يعالج هذه المحادثة. لا يلزم إجراء.")}</p>`:""}
 ${c.status==="Closed"?`<p class="muted">${t("Order placed. Conversation closed.","تم وضع الطلب. المحادثة مغلقة.")}</p>`:""}
 <div class="chatBox">${c.messages.map(m=>`<div class="msg ${m[0]}"><b>${m[0]==="ai"?"Etlobne AI":esc(c.c)}</b><br>${esc(m[1])}<small>${esc(m[2])}</small></div>`).join("")}</div>
 <br><div class="row">
-<button class="g sm" onclick="setConvStatus(${c.id},'AI')">${t("AI handling","الذكاء الاصطناعي يعالج")}</button>
-<button class="r sm" onclick="setConvStatus(${c.id},'Human')">${t("Needs human","يحتاج إنسان")}</button>
-<button class="g sm" onclick="setConvStatus(${c.id},'Closed')">${t("Order placed / Closed","تم الطلب / مغلقة")}</button>
+<button class="r sm" onclick="setConvStatus(${c.id},'Human')">${t("Takeover","استلام المحادثة")}</button>
+<button class="g sm" onclick="setConvStatus(${c.id},'AI')">${t("Return to AI","إعادة إلى الذكاء الاصطناعي")}</button>
+<button class="g sm" onclick="setConvStatus(${c.id},'Closed')">${t("Close conversation","إغلاق المحادثة")}</button>
 </div></div>
 ${o?`<div class="card"><b>${t("Order extracted by AI","الطلب المستخرج بواسطة الذكاء الاصطناعي")}</b>
 ${o.items.map(i=>`<div>${i[1]}x ${itemName(i[0])} <b style="float:right">$${(i[1]*i[2]).toFixed(2)}</b></div>`).join("")}
@@ -301,7 +303,7 @@ ${o.items.map(i=>`<div>${i[1]}x ${itemName(i[0])} <b style="float:right">$${(i[1
 <div class="row">${action}<button class="g" onclick="show('orders',document.querySelectorAll('.side button')[1])">${t("Back to Orders","عودة إلى الطلبات")}</button>
 <button class="g" onclick="selectedConvId=${o.id};show('conversations',document.querySelectorAll('.side button')[2])">${t("View Conversation","عرض المحادثة")}</button></div></div>${editBox}`;
 document.querySelectorAll("main section").forEach(s=>s.classList.add("hide"));openorder.classList.remove("hide")}
-function detailReceive(id){let o=orders.find(x=>x.id===id);o.s="Preparing";o.w="";openOrder(id);render()}
+function detailReceive(id){let o=orders.find(x=>x.id===id);o.s="Preparing";o.w="";closeConvForOrder(id);openOrder(id);render()}
 function detailNext(id){let o=orders.find(x=>x.id===id);o.s=o.s==="Preparing"?"Dispatched":"Delivered";openOrder(id);render()}
 function renderCustomers(q=""){let map={};
 orders.forEach(o=>{map[o.c]=map[o.c]||{name:o.c,area:o.a,orders:0,total:0,complaints:0};map[o.c].orders++;map[o.c].total+=total(o)});
