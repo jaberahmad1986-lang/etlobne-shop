@@ -318,7 +318,7 @@ ${o.items.map(i=>`<div>${i[1]}x ${itemName(i[0])} <b style="float:right">$${(i[1
 <p>${t("Subtotal","المجموع الفرعي")}: $${subtotal(o).toFixed(2)}</p>
 <p>${t("Delivery","التوصيل")}: ${delivery(o)===0?t("FREE","مجاني"):"$"+delivery(o).toFixed(2)}</p>
 <h2>${t("TOTAL","المجموع")}: $${total(o).toFixed(2)}</h2>
-<div class="row">${action}<button class="g" onclick="show('orders',document.querySelectorAll('.side button')[1])">${t("Back to Orders","عودة إلى الطلبات")}</button>
+<div class="row">${action}<button class="a" onclick="if(window.lastCustomer)showCustomer(window.lastCustomer)">← Back to Customer</button><button class="g" onclick="show('orders',document.querySelectorAll('.side button')[1])">${t("Back to Orders","عودة إلى الطلبات")}</button>
 <button class="g" onclick="selectedConvId=${o.id};show('conversations',document.querySelectorAll('.side button')[2])">${t("View Conversation","عرض المحادثة")}</button></div></div>${editBox}`;
 document.querySelectorAll("main section").forEach(s=>s.classList.add("hide"));openorder.classList.remove("hide")}
 function detailReceive(id){let o=orders.find(x=>x.id===id);o.s="Preparing";o.w="";closeConvForOrder(id);openOrder(id);render()}
@@ -329,7 +329,7 @@ complaints.forEach(c=>{map[c.c]=map[c.c]||{name:c.c,area:"-",orders:0,total:0,co
 let list=Object.values(map).filter(c=>c.name.toLowerCase().includes(q.toLowerCase()));
 customersList.innerHTML=`<div class="crow head"><span>${t("Customer","الزبون")}</span><span>${t("Area","المنطقة")}</span><span>${t("Orders","الطلبات")}</span><span>${t("Total","المجموع")}</span><span>${t("Complaints","الشكاوى")}</span></div>`+
 list.map(c=>`<<div class="crow" style="cursor:pointer" onclick="showCustomer('${c.name}')"><b>${c.name}</b><span>${c.area}</span><span>${c.orders}</span><b>$${c.total.toFixed(2)}</b><span class="${c.complaints?"red":""}">${c.complaints}</span></div>`).join("")}
-  function showCustomer(n){let L=orders.filter(o=>o.c===n);let t=L.reduce((a,o)=>a+total(o),0);let el=document.getElementById('customersList');el.innerHTML=`<button class="a" onclick="renderCustomers()">← Back to Customers</button><div class="card"><b>${n}</b><p>Area: ${L[0].a}</p><p>Orders: ${L.length} | Total: $${t.toFixed(2)}</p></div>`+L.map(o=>`<div class="card" style="cursor:pointer" onclick="openOrder(${o.id})"><b>#${o.id}</b> - ${o.s} - $${total(o).toFixed(2)}<br><small>Click to view</small></div>`).join('')}
+function showCustomer(n){window.lastCustomer=n;let L=orders.filter(o=>o.c===n);let t=L.reduce((a,o)=>a+total(o),0);let el=document.getElementById('customersList');el.innerHTML=`<button class="a" onclick="renderCustomers()">← Back to Customers</button><div class="card"><b>${n}</b><p>Area: ${L[0].a}</p><p>Orders: ${L.length} | Total: $${t.toFixed(2)}</p></div>`+L.map(o=>`<div class="card" style="cursor:pointer" onclick="openOrder(${o.id})"><b>#${o.id}</b> - ${o.s} - $${total(o).toFixed(2)}<br><small>Click to view</small></div>`).join('')}
 function fmtTime(x){return new Date(x).toLocaleString([],{day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"})}
 function mins(a,b){return Math.max(1,Math.round((b-a)/60000))}
 function avgResolve(l){let r=l.filter(c=>c.resolved);return r.length?Math.round(r.reduce((s,c)=>s+mins(c.created,c.resolved),0)/r.length)+" "+t("min","دقيقة"):"-"}
