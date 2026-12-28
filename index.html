@@ -41,13 +41,16 @@ button.sm{padding:7px 10px;font-size:13px}button.on{background:#0b7a43;color:#ff
 .convItem{background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:12px;margin-bottom:8px;cursor:pointer}
 .convItem.on{border-color:#0b7a43;background:#e6f4ec}
 .convItem.needsHuman{border-left:5px solid #dc2626}
+.convItem.closed{opacity:.62;background:#f3f4f6}
 .chatBox{background:#f9fafb;border:1px solid #e5e7eb;border-radius:14px;padding:14px;max-height:520px;overflow:auto}
 .msg{max-width:78%;padding:10px 12px;border-radius:14px;margin:8px 0;line-height:1.45}
 .msg.customer{background:#fff;border:1px solid #e5e7eb;margin-right:auto}
 .msg.ai{background:#0b7a43;color:#fff;margin-left:auto}
+.msg.shop{background:#1f2937;color:#fff;margin-left:auto}
 .msg small{display:block;opacity:.75;margin-top:4px}
 .pill{display:inline-block;padding:4px 10px;border-radius:20px;font-size:13px;font-weight:bold}
 .pill.ai{background:#e6f4ec;color:#0b7a43}.pill.human{background:#fee2e2;color:#dc2626}.pill.closed{background:#e5e7eb;color:#374151}
+.closedBanner{background:#e5e7eb;color:#374151;padding:12px;border-radius:12px;font-weight:bold;text-align:center;margin:10px 0}
 @media(max-width:1000px){.prioGrid{grid-template-columns:1fr}.convGrid{grid-template-columns:1fr}}
 @media(max-width:800px){.wrap{flex-direction:column}.side{width:100%;position:static}.grid4{grid-template-columns:1fr 1fr}.crow{grid-template-columns:1fr 1fr}}
 </style></head><body>
@@ -88,10 +91,10 @@ button.sm{padding:7px 10px;font-size:13px}button.on{background:#0b7a43;color:#ff
 <section id="conversations" class="hide">
 <div style="background:#0b7a43;color:#fff;padding:14px;border-radius:12px"><b data-en="Conversations" data-ar="المحادثات"></b></div><br>
 <div class="row" id="convFilters">
-<button class="g on" onclick="setConvFilter('All',this)"><span data-en="All" data-ar="الكل"></span></button>
-<button class="g" onclick="setConvFilter('AI',this)"><span data-en="AI handling" data-ar="الذكاء الاصطناعي يعالج"></span></button>
-<button class="g" onclick="setConvFilter('Human',this)"><span data-en="Needs human" data-ar="يحتاج إنسان"></span></button>
-<button class="g" onclick="setConvFilter('Closed',this)"><span data-en="Order placed / Closed" data-ar="تم الطلب / مغلقة"></span></button>
+<button class="g on" onclick="setConvFilter('All',this)"><span data-en="All" data-ar="الكل"></span> <span id="cntAll"></span></button>
+<button class="g" onclick="setConvFilter('AI',this)"><span data-en="AI handling" data-ar="الذكاء الاصطناعي يعالج"></span> <span id="cntAI"></span></button>
+<button class="g" onclick="setConvFilter('Human',this)"><span data-en="Needs human" data-ar="يحتاج إنسان"></span> <span id="cntHuman"></span></button>
+<button class="g" onclick="setConvFilter('Closed',this)"><span data-en="Order placed / Closed" data-ar="تم الطلب / مغلقة"></span> <span id="cntClosed"></span></button>
 </div><br>
 <div class="convGrid">
 <div><input id="convSearch" placeholder="Search customer..." oninput="renderConversations(this.value)"><div id="convList"></div></div>
@@ -245,34 +248,47 @@ conversations.unshift({id:id,c:s.c,a:s.a,time:"Now",unread:1,status:"AI",message
 function applyEdit(){if(editApplied)return;editApplied=true;let o=orders.find(x=>x.id===1044);if(o)o.items.push(["Arabic Bread",2,1])}
 function approveConfirmation(){applyEdit();confirmations=[];render()}
 function convPill(c){if(c.status==="Human")return `<span class="pill human">${t("Needs human","يحتاج إنسان")}</span>`;
-if(c.status==="Closed")return `<span class="pill closed">${t("Order placed / Closed","تم الطلب / مغلقة")}</span>`;
+if(c.status==="Closed")return `<span class="pill closed">✓ ${t("Order placed / Closed","تم الطلب / مغلقة")}</span>`;
 return `<span class="pill ai">${t("AI handling","الذكاء الاصطناعي يعالج")}</span>`}
 function setConvStatus(id,st){let c=conversations.find(x=>x.id===id);if(c){c.status=st;if(st!=="Human")c.unread=0}renderConversations(convSearch?convSearch.value:"")}
+function sendShopMessage(id){let box=document.getElementById("shopReply");let v=box.value.trim();if(!v)return;
+let c=conversations.find(x=>x.id===id);if(!c)return;
+c.messages.push(["shop",v,"Now"]);c.time="Now";c.unread=0;
+if(c.status==="AI"||c.status==="Closed")c.status="Human";
+renderConversations(convSearch?convSearch.value:"")}
 function openConv(id){selectedConvId=id;let c=conversations.find(x=>x.id===id);if(c)c.unread=0;renderConversations(convSearch?convSearch.value:"")}
 function renderConversations(q=""){if(!document.getElementById("convList"))return;
 let convUnread=conversations.reduce((s,c)=>s+(c.unread||0),0);
 sideConv.textContent=convUnread||"";sideConv.style.display=convUnread?"":"none";
+cntAll.textContent="("+conversations.length+")";
+cntAI.textContent="("+conversations.filter(c=>c.status==="AI").length+")";
+cntHuman.textContent="("+conversations.filter(c=>c.status==="Human").length+")";
+cntClosed.textContent="("+conversations.filter(c=>c.status==="Closed").length+")";
 let list=conversations.filter(c=>c.c.toLowerCase().includes((q||"").toLowerCase())&&(convFilter==="All"||c.status===convFilter));
 convList.innerHTML=list.length?list.map(c=>{let o=orders.find(x=>x.id===c.id);let last=c.messages[c.messages.length-1];
-return `<div class="convItem ${c.id===selectedConvId?"on":""} ${c.status==="Human"?"needsHuman":""}" onclick="openConv(${c.id})">
-<div class="row" style="justify-content:space-between"><b>${esc(c.c)}</b><span class="muted">${esc(c.time)}</span></div>
+return `<div class="convItem ${c.id===selectedConvId?"on":""} ${c.status==="Human"?"needsHuman":""} ${c.status==="Closed"?"closed":""}" onclick="openConv(${c.id})">
+<div class="row" style="justify-content:space-between"><b>${c.status==="Closed"?"✓ ":""}${esc(c.c)}</b><span class="muted">${esc(c.time)}</span></div>
 <p>${convPill(c)}</p>
 <p class="muted">${esc(c.a)} ${o?"• #"+o.id+" • "+t(o.s,statusAr[o.s]):""}</p>
 <p>${esc(last[1])}</p>${c.unread?`<span class="badge">${c.unread}</span>`:""}</div>`}).join(""):'<div class="card">'+t("No conversations found.","لا توجد محادثات.")+'</div>';
 let c=conversations.find(x=>x.id===selectedConvId)||list[0];
 if(!c){convDetail.innerHTML='<div class="card">'+t("Select a conversation.","اختر محادثة.")+'</div>';return}
 selectedConvId=c.id;let o=orders.find(x=>x.id===c.id);
-convDetail.innerHTML=`<div class="card"><div class="row" style="justify-content:space-between"><b>${esc(c.c)}</b><span class="muted">${esc(c.a)} ${o?"• "+t("Order","طلب")+" #"+o.id:""}</span></div>
+convDetail.innerHTML=`<div class="card"><div class="row" style="justify-content:space-between"><b>${c.status==="Closed"?"✓ ":""}${esc(c.c)}</b><span class="muted">${esc(c.a)} ${o?"• "+t("Order","طلب")+" #"+o.id:""}</span></div>
 <p>${convPill(c)}</p>
+${c.status==="Closed"?`<div class="closedBanner">✓ ${t("Order placed - Conversation closed","تم وضع الطلب - المحادثة مغلقة")}</div>`:""}
 ${c.status==="Human"?`<p class="red">${t("Shop is handling this conversation. AI is paused.","المتجر يعالج هذه المحادثة. الذكاء الاصطناعي متوقف.")}</p>`:""}
 ${c.status==="AI"?`<p class="green">${t("AI is handling this conversation. No action needed.","الذكاء الاصطناعي يعالج هذه المحادثة. لا يلزم إجراء.")}</p>`:""}
-${c.status==="Closed"?`<p class="muted">${t("Order placed. Conversation closed.","تم وضع الطلب. المحادثة مغلقة.")}</p>`:""}
-<div class="chatBox">${c.messages.map(m=>`<div class="msg ${m[0]}"><b>${m[0]==="ai"?"Etlobne AI":esc(c.c)}</b><br>${esc(m[1])}<small>${esc(m[2])}</small></div>`).join("")}</div>
-<br><div class="row">
+<div class="chatBox">${c.messages.map(m=>`<div class="msg ${m[0]}"><b>${m[0]==="ai"?"Etlobne AI":m[0]==="shop"?t("Shop","المتجر"):esc(c.c)}</b><br>${esc(m[1])}<small>${esc(m[2])}</small></div>`).join("")}</div>
+<textarea id="shopReply" placeholder="${lang==="ar"?"اكتب ردك للزبون...":"Write your reply to the customer..."}"></textarea>
+<div class="row">
+<button class="a" onclick="sendShopMessage(${c.id})">${t("Send to customer","إرسال إلى الزبون")}</button>
 <button class="r sm" onclick="setConvStatus(${c.id},'Human')">${t("Takeover","استلام المحادثة")}</button>
 <button class="g sm" onclick="setConvStatus(${c.id},'AI')">${t("Return to AI","إعادة إلى الذكاء الاصطناعي")}</button>
 <button class="g sm" onclick="setConvStatus(${c.id},'Closed')">${t("Close conversation","إغلاق المحادثة")}</button>
-</div></div>
+</div>
+<p class="muted">${t("Sending a message pauses the AI automatically.","إرسال رسالة يوقف الذكاء الاصطناعي تلقائياً.")}</p>
+</div>
 ${o?`<div class="card"><b>${t("Order extracted by AI","الطلب المستخرج بواسطة الذكاء الاصطناعي")}</b>
 ${o.items.map(i=>`<div>${i[1]}x ${itemName(i[0])} <b style="float:right">$${(i[1]*i[2]).toFixed(2)}</b></div>`).join("")}
 <p>${t("Subtotal","المجموع الفرعي")}: $${subtotal(o).toFixed(2)}</p>
