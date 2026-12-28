@@ -279,7 +279,7 @@ convDetail.innerHTML=`<div class="card"><div class="row" style="justify-content:
 ${c.status==="Closed"?`<div class="closedBanner">✓ ${t("Order placed - Conversation closed","تم وضع الطلب - المحادثة مغلقة")}</div>`:""}
 ${c.status==="Human"?`<p class="red">${t("Shop is handling this conversation. AI is paused.","المتجر يعالج هذه المحادثة. الذكاء الاصطناعي متوقف.")}</p>`:""}
 ${c.status==="AI"?`<p class="green">${t("AI is handling this conversation. No action needed.","الذكاء الاصطناعي يعالج هذه المحادثة. لا يلزم إجراء.")}</p>`:""}
-<div class="chatBox">${c.messages.map(m=>`<div class="msg ${m[0]}"><b>${m[0]==="ai"?"Etlobne AI":m[0]==="shop"?t("Shop","المتجر"):esc(c.c)}</b><br>${esc(m[1])}<small>${esc(m[2])}</small></div>`).join("")}</div>
+<div class="chatBox">${c.messages.map(m=>`<div class="msg ${m[0]}"><b>${m[0]==="ai"?"Etlobne AI":m[0]==="shop"?t("Shop","المتجر"):esc(c.c)}</b><br>${esc(m[1]).replace(/\n/g,'<br>')}<small>${esc(m[2])}</small></div>`).join("")}</div>
 <textarea id="shopReply" placeholder="${lang==="ar"?"اكتب ردك للزبون... Enter للإرسال":"Write your reply... Enter to send"}" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendShopMessage(${c.id})}"></textarea>
 <div class="row">
 <button class="a" onclick="sendShopMessage(${c.id})">${t("Send to customer","إرسال إلى الزبون")}</button>
