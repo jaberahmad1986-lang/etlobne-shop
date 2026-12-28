@@ -296,8 +296,8 @@ ${o.items.map(i=>`<div>${i[1]}x ${itemName(i[0])} <b style="float:right">$${(i[1
 <h3>${t("TOTAL","المجموع")}: $${total(o).toFixed(2)}</h3>
 <p class="muted">${t("Status","الحالة")}: ${t(o.s,statusAr[o.s])}</p>
 <button class="a" onclick="openOrder(${o.id})">${t("Open Order","فتح الطلب")}</button></div>`:'<div class="card">'+t("No order extracted yet.","لم يتم استخراج طلب بعد.")+'</div>'}`}
-  setTimeout(()=>{let b=document.querySelector('.chatBox');if(b)b.scrollTop=b.scrollHeight},50);
-function openOrder(id){currentOrderId=id;let o=orders.find(x=>x.id===id);if(!o)return;
+new MutationObserver(()=>{let b=document.querySelector('.chatBox');if(b)b.scrollTop=b.scrollHeight}).observe(document.getElementById('convDetail'),{childList:true,subtree:true});
+  function openOrder(id){currentOrderId=id;let o=orders.find(x=>x.id===id);if(!o)return;
 let z=findZone(o.a);
 let action=o.s==="Waiting"?`<button class="a" onclick="detailReceive(${o.id})">${belowMin(o)?t("Approve below minimum & Receive","الموافقة والاستلام"):t("Received","تم الاستلام")}</button><button class="r" onclick="rejectOrder(${o.id})">${t("Reject Order","رفض الطلب")}</button>`
 :o.s==="Preparing"?`<button class="a" onclick="detailNext(${o.id})">${t("Dispatched","تم الإرسال")}</button>`
