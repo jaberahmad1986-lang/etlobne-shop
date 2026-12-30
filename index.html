@@ -318,7 +318,7 @@ ${o.items.map(i=>`<div>${i[1]}x ${itemName(i[0])} <b style="float:right">$${(i[1
 <p>${t("Subtotal","المجموع الفرعي")}: $${subtotal(o).toFixed(2)}</p>
 <p>${t("Delivery","التوصيل")}: ${delivery(o)===0?t("FREE","مجاني"):"$"+delivery(o).toFixed(2)}</p>
 <h2>${t("TOTAL","المجموع")}: $${total(o).toFixed(2)}</h2>
-<div class="row">${action}<button class="a" onclick="if(window.lastCustomer)showCustomer(window.lastCustomer)">← Back to Customer</button><button class="g" onclick="show('orders',document.querySelectorAll('.side button')[1])">${t("Back to Orders","عودة إلى الطلبات")}</button>
+<div class="row">${action}<button class="a" onclick="if(window.lastCustomer)showCustomer(window.lastCustomer)">← Back to Customer</button><button class="g" onclick="window.print()">🖨️ ${t("Print","طباعة")}</button><button class="g" onclick="show('orders',document.querySelectorAll('.side button')[1])">${t("Back to Orders","عودة إلى الطلبات")}</button>
 <button class="g" onclick="selectedConvId=${o.id};show('conversations',document.querySelectorAll('.side button')[2])">${t("View Conversation","عرض المحادثة")}</button></div></div>${editBox}`;
 document.querySelectorAll("main section").forEach(s=>s.classList.add("hide"));openorder.classList.remove("hide")}
 function detailReceive(id){let o=orders.find(x=>x.id===id);o.s="Preparing";o.w="";closeConvForOrder(id);openOrder(id);render()}
