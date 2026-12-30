@@ -54,7 +54,11 @@ button.sm{padding:7px 10px;font-size:13px}button.on{background:#0b7a43;color:#ff
 .closedBanner{background:#e5e7eb;color:#374151;padding:12px;border-radius:12px;font-weight:bold;text-align:center;margin:10px 0}
 @media(max-width:1000px){.prioGrid{grid-template-columns:1fr}.convGrid{grid-template-columns:1fr}}
 @media(max-width:800px){.wrap{flex-direction:column}.side{width:100%;position:static}.grid4{grid-template-columns:1fr 1fr}.crow{grid-template-columns:1fr 1fr}}
-</style></head><body>
+@media print{
+.side{display:none!important}
+button{display:none!important}
+body{margin:0;background:#fff}
+}</style></head><body>
 <header><div><div class="brandBig" id="brandBig"></div><div class="brandSmall" id="brandSmall"></div></div><b id="headStatus"></b></header>
 <div class="wrap">
 <aside class="side">
