@@ -54,7 +54,11 @@ button.sm{padding:7px 10px;font-size:13px}button.on{background:#0b7a43;color:#ff
 .closedBanner{background:#e5e7eb;color:#374151;padding:12px;border-radius:12px;font-weight:bold;text-align:center;margin:10px 0}
 @media(max-width:1000px){.prioGrid{grid-template-columns:1fr}.convGrid{grid-template-columns:1fr}}
 @media(max-width:800px){.wrap{flex-direction:column}.side{width:100%;position:static}.grid4{grid-template-columns:1fr 1fr}.crow{grid-template-columns:1fr 1fr}}
-@media print{
+.crow{align-items:center;gap:10px;background:#fff;border:1px solid #e5e7eb;border-radius:10px;padding:12px 14px;margin:6px 0}
+.crow:hover{background:#eef4ff;border-color:#93c5fd}
+.crow b{color:#1d4ed8;font-size:16px}
+.crow::after{content:"›";margin-left:auto;font-size:24px;color:#94a3b8}
+  @media print{
 .side{display:none!important}
 button{display:none!important}
   header{display:none!important}
