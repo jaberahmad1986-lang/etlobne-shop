@@ -57,6 +57,10 @@ button.sm{padding:7px 10px;font-size:13px}button.on{background:#0b7a43;color:#ff
 @media print{
 .side{display:none!important}
 button{display:none!important}
+  header{display:none!important}
+.top{display:none!important}
+.topbar{display:none!important}
+#editBox{display:none!important}
 body{margin:0;background:#fff}
 }</style></head><body>
 <header><div><div class="brandBig" id="brandBig"></div><div class="brandSmall" id="brandSmall"></div></div><b id="headStatus"></b></header>
@@ -307,7 +311,7 @@ let z=findZone(o.a);
 let action=o.s==="Waiting"?`<button class="a" onclick="detailReceive(${o.id})">${belowMin(o)?t("Approve below minimum & Receive","الموافقة والاستلام"):t("Received","تم الاستلام")}</button><button class="r" onclick="rejectOrder(${o.id})">${t("Reject Order","رفض الطلب")}</button>`
 :o.s==="Preparing"?`<button class="a" onclick="detailNext(${o.id})">${t("Dispatched","تم الإرسال")}</button>`
 :o.s==="Dispatched"?`<button class="a" onclick="detailNext(${o.id})">${t("Delivered","تم التوصيل")}</button>`:`<b class="green">${t("Delivered","تم التوصيل")}</b>`;
-let editBox=o.id===1044?`<div class="card"><b>${t("Edit Order","تعديل الطلب")}</b>
+let editBox=o.id===1044?`<div id="editBox" class="card"><b>${t("Edit Order","تعديل الطلب")}</b>
 <textarea id="editTxt">Add 2 bread to the order</textarea>
 <button class="a" onclick="document.getElementById('aiEdit').classList.remove('hide')">${t("Check Edit with AI","التحقق من التعديل بالذكاء الاصطناعي")}</button>
 <div id="aiEdit" class="hide"><p><b>${t("AI understood","فهم الذكاء الاصطناعي")}:</b> <span class="green">+ ${t("Added 2x Arabic Bread +$2.00","إضافة 2 خبز عربي +$2.00")}</span></p>
