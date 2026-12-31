@@ -191,7 +191,7 @@ document.querySelectorAll('input[name=lang]').forEach(r=>r.checked=r.value===lan
 brandBig.innerHTML=lang==="en"?"Etlobne":lang==="ar"?'<span dir="rtl">اطلبني</span>':'Etlobne <span dir="rtl">اطلبني</span>';
 brandSmall.innerHTML=t(S.shopName+" - Dashboard",S.shopNameAr+" - لوحة التحكم");
 let st=t(S.deliveryOn?"Delivery ON":"Delivery OFF",S.deliveryOn?"التوصيل يعمل":"التوصيل متوقف")+"<br>"+t(S.open?"Open":"Closed",S.open?"مفتوح":"مغلق");
-ownerLabel.innerHTML=t("Owner","المالك");headStatus.innerHTML=st;sideShop.innerHTML=t(S.shopName,S.shopNameAr);sideStatus.innerHTML=st
+ownerLabel.innerHTML=t("Owner","المالك");headStatus.innerHTML=st;sideShop.innerHTML=t(S.shopName,S.shopNameAr);sideStatus.innerHTML=st}
 function setLang(v){lang=v;S.lang=v;localStorage.setItem("etlobneSettings",JSON.stringify(S));applyStatic();render();if(currentOrderId&&!openorder.classList.contains("hide"))openOrder(currentOrderId)}
 const statusAr={Waiting:"بانتظار التأكيد",Preparing:"قيد التحضير",Dispatched:"تم الإرسال",Delivered:"تم التوصيل"};
 const catAr={Drinks:"مشروبات",Dairy:"ألبان وأجبان",Kilo:"بالكيلو",Grocery:"مواد غذائية",Household:"منزلية",Meat:"لحوم"};
